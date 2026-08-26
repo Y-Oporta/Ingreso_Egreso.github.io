@@ -43,6 +43,13 @@
             --safe-left: env(safe-area-inset-left, 0px);
             --safe-right: env(safe-area-inset-right, 0px);
             --menu-width: 280px;
+            --z-security: 3000;
+            --z-modal: 1500;
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 0.8rem;
+            --spacing-lg: 1.2rem;
+            --spacing-xl: 1.8rem;
         }
 
         @media (prefers-color-scheme: dark) {
@@ -133,7 +140,7 @@
             align-items: center;
             border-bottom: 2px solid var(--border-color);
             padding: 0 0.2rem 0.6rem;
-            margin-bottom: 0.6rem;
+            margin-bottom: var(--spacing-md);
         }
 
         .logo {
@@ -346,6 +353,7 @@
             display: none;
         }
 
+        /* ========== SECCIONES ========== */
         .section {
             display: none;
             animation: slideUp 0.3s ease;
@@ -358,77 +366,97 @@
             100% { opacity: 1; transform: translateY(0); }
         }
 
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
         /* ========== BOTONES ========== */
         .btn-primary {
             background: var(--color-main);
             color: white;
             border: none;
-            padding: 0.6rem 1.2rem;
+            padding: 0.7rem 1.5rem;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: var(--transition);
             border-radius: var(--radius-sm);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             box-shadow: 0 2px 8px var(--shadow-color);
-            width: 100%;
             justify-content: center;
             -webkit-touch-callout: none;
             user-select: none;
+            width: 100%;
         }
         .btn-primary:active {
             transform: scale(0.96);
+        }
+        .btn-primary:hover {
+            background: var(--color-main-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px var(--shadow-hover);
         }
 
         .btn-danger {
             background: var(--color-danger);
             color: white;
             border: none;
-            padding: 0.6rem 1.2rem;
+            padding: 0.7rem 1.5rem;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: var(--transition);
             border-radius: var(--radius-sm);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            width: 100%;
+            gap: 8px;
             justify-content: center;
             -webkit-touch-callout: none;
             user-select: none;
+            width: 100%;
         }
         .btn-danger:active {
             transform: scale(0.96);
+        }
+        .btn-danger:hover {
+            background: var(--color-danger-hover);
+            transform: translateY(-1px);
         }
 
         .btn-secondary {
             background: var(--text-secondary);
             color: white;
             border: none;
-            padding: 0.6rem 1.2rem;
+            padding: 0.7rem 1.5rem;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: var(--transition);
             border-radius: var(--radius-sm);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            width: 100%;
+            gap: 8px;
             justify-content: center;
             -webkit-touch-callout: none;
             user-select: none;
+            width: 100%;
         }
         .btn-secondary:active {
             transform: scale(0.96);
         }
+        .btn-secondary:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
 
         .btn-sm {
-            padding: 0.3rem 0.8rem;
-            font-size: 0.7rem;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.75rem;
             width: auto;
         }
 
@@ -436,20 +464,20 @@
             background: var(--color-main);
             color: white;
             border: none;
-            padding: 1rem 1.5rem;
-            font-size: 1rem;
+            padding: 1.2rem 2.5rem;
+            font-size: 1.1rem;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 12px;
             box-shadow: 0 4px 20px var(--shadow-color);
             border: 1px solid var(--color-main-hover);
             border-radius: var(--radius);
             width: 100%;
-            max-width: 340px;
+            max-width: 360px;
             margin: 0 auto;
             position: relative;
             overflow: hidden;
@@ -475,9 +503,17 @@
         .btn-registro-principal:active {
             transform: scale(0.97);
         }
+        .btn-registro-principal:hover {
+            background: var(--color-main-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--shadow-hover);
+        }
         .btn-registro-principal i {
             font-size: 1.3rem;
             transition: transform 0.4s ease;
+        }
+        .btn-registro-principal:hover i {
+            transform: rotate(90deg);
         }
 
         .btn-add-modal {
@@ -500,6 +536,7 @@
             overflow: hidden;
             -webkit-touch-callout: none;
             user-select: none;
+            margin-top: var(--spacing-sm);
         }
         .btn-add-modal::before {
             content: '';
@@ -520,16 +557,24 @@
         .btn-add-modal:active {
             transform: scale(0.97);
         }
+        .btn-add-modal:hover {
+            background: var(--color-main-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px var(--shadow-hover);
+        }
         .btn-add-modal.egreso-btn {
             background: var(--color-danger);
             border-color: var(--color-danger-hover);
         }
+        .btn-add-modal.egreso-btn:hover {
+            background: var(--color-danger-hover);
+        }
 
-        .btn-cerrar-sesion {
+        .btn-volver {
             background: transparent;
-            border: 1.5px solid var(--border-color);
+            border: 1px solid var(--border-color);
             color: var(--text-secondary);
-            padding: 0.5rem 1rem;
+            padding: 0.4rem 1.2rem;
             border-radius: var(--radius-sm);
             cursor: pointer;
             font-size: 0.8rem;
@@ -537,13 +582,43 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            -webkit-touch-callout: none;
+            user-select: none;
+            margin-top: var(--spacing-sm);
+        }
+        .btn-volver:active {
+            transform: scale(0.96);
+        }
+        .btn-volver:hover {
+            background: var(--bg-nav);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-cerrar-sesion {
+            background: transparent;
+            border: 1.5px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             width: 100%;
             justify-content: center;
             -webkit-touch-callout: none;
             user-select: none;
+            margin-top: var(--spacing-sm);
         }
         .btn-cerrar-sesion:active {
             transform: scale(0.97);
+        }
+        .btn-cerrar-sesion:hover {
+            background: var(--color-danger);
+            color: white;
+            border-color: var(--color-danger);
         }
 
         /* ========== MODALES ========== */
@@ -558,7 +633,7 @@
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 1500;
+            z-index: var(--z-modal);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
             animation: modalFade 0.3s ease;
@@ -578,7 +653,7 @@
             background: var(--modal-bg);
             max-width: 480px;
             width: 100%;
-            padding: 1.2rem 1.2rem 1.5rem;
+            padding: 1.5rem 1.5rem 1.8rem;
             border: 1px solid var(--border-color);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
             animation: modalSlide 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -599,18 +674,18 @@
             justify-content: space-between;
             align-items: center;
             border-bottom: 2px solid var(--border-light);
-            padding-bottom: 0.6rem;
-            margin-bottom: 1rem;
+            padding-bottom: 0.7rem;
+            margin-bottom: 1.2rem;
         }
         .modal-header h2 {
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             font-weight: 600;
             color: var(--text-primary);
         }
         .modal-close {
             background: none;
             border: none;
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             color: var(--text-light);
             cursor: pointer;
             padding: 0 0.2rem;
@@ -621,19 +696,22 @@
         .modal-close:active {
             transform: rotate(90deg);
         }
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
 
-        /* ========== MODAL REGISTRO (sin paso de continuar) ========== */
+        /* ========== MODAL REGISTRO ========== */
         .registro-tipo-selector {
             display: flex;
-            gap: 0.6rem;
-            margin-bottom: 1rem;
+            gap: 0.8rem;
+            margin-bottom: var(--spacing-lg);
         }
         .registro-tipo-selector button {
             flex: 1;
-            padding: 0.7rem 0.3rem;
+            padding: 0.8rem 0.5rem;
             border: 2px solid var(--border-color);
             background: var(--bg-input);
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             font-weight: 500;
             color: var(--text-primary);
             cursor: pointer;
@@ -641,13 +719,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
             border-radius: var(--radius-sm);
             -webkit-touch-callout: none;
             user-select: none;
         }
         .registro-tipo-selector button:active {
             transform: scale(0.96);
+        }
+        .registro-tipo-selector button:hover {
+            background: var(--color-main-light);
         }
         .registro-tipo-selector button.selected {
             border-color: var(--color-main);
@@ -659,18 +740,25 @@
             background: var(--color-danger-light);
         }
 
+        .registro-volver-container {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: var(--spacing-xs);
+            margin-bottom: var(--spacing-sm);
+        }
+
         .form-registro {
             display: flex;
             flex-direction: column;
-            gap: 0.7rem;
+            gap: var(--spacing-md);
         }
         .form-row {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 4px;
         }
         .form-row label {
-            font-size: 0.6rem;
+            font-size: 0.65rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             font-weight: 600;
@@ -678,7 +766,7 @@
         }
         .form-row input,
         .form-row select {
-            padding: 0.6rem 0.8rem;
+            padding: 0.7rem 0.9rem;
             border: 1px solid var(--border-color);
             font-size: 0.9rem;
             background: var(--bg-input);
@@ -698,35 +786,38 @@
             box-shadow: 0 0 0 3px var(--color-main-light);
         }
 
-        /* ========== MODAL CÓDIGO DE SEGURIDAD (flotante) ========== */
+        /* ========== MODAL SEGURIDAD ========== */
+        .modal-security {
+            z-index: var(--z-security) !important;
+        }
         .modal-security .modal-box {
             max-width: 400px;
         }
         .security-form {
             display: flex;
             flex-direction: column;
-            gap: 0.8rem;
+            gap: var(--spacing-md);
         }
         .security-form .form-row input {
-            padding: 0.7rem 0.9rem;
+            padding: 0.8rem 1rem;
             font-size: 1rem;
             text-align: center;
             letter-spacing: 4px;
         }
         .security-form .security-message {
             text-align: center;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             color: var(--text-secondary);
-            margin-bottom: 0.3rem;
+            margin-bottom: var(--spacing-xs);
         }
         .security-buttons-row {
             display: flex;
-            gap: 0.6rem;
-            margin-top: 0.3rem;
+            gap: 0.8rem;
+            margin-top: var(--spacing-sm);
         }
         .security-buttons-row button {
             flex: 1;
-            padding: 0.6rem;
+            padding: 0.7rem;
             border: none;
             font-weight: 600;
             font-size: 0.9rem;
@@ -760,7 +851,7 @@
             border-radius: var(--radius);
             border: 1px solid var(--border-color);
             overflow: hidden;
-            margin-top: 0.5rem;
+            margin-top: var(--spacing-sm);
             box-shadow: var(--shadow-card);
         }
 
@@ -775,8 +866,8 @@
             display: grid;
             grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.6fr;
             background: var(--bg-nav);
-            padding: 0.5rem 0.6rem;
-            font-size: 0.55rem;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.6rem;
             text-transform: uppercase;
             letter-spacing: 0.4px;
             font-weight: 600;
@@ -803,10 +894,10 @@
         .table-row {
             display: grid;
             grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.6fr;
-            padding: 0.4rem 0.6rem;
+            padding: 0.5rem 0.8rem;
             border-bottom: 1px solid var(--border-light);
             align-items: center;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             transition: var(--transition);
             background: var(--bg-card);
             min-height: 44px;
@@ -839,16 +930,16 @@
             color: var(--color-negative);
         }
         .table-row .td-categoria .badge {
-            font-size: 0.55rem;
-            padding: 0.1rem 0.4rem;
+            font-size: 0.6rem;
+            padding: 0.15rem 0.5rem;
         }
         .table-row .td-pago {
-            font-size: 0.65rem;
+            font-size: 0.7rem;
             color: var(--text-secondary);
         }
         .table-row .td-tipo .badge {
-            font-size: 0.55rem;
-            padding: 0.1rem 0.4rem;
+            font-size: 0.6rem;
+            padding: 0.15rem 0.5rem;
         }
         .table-row .td-accion {
             text-align: center;
@@ -856,8 +947,8 @@
 
         .badge {
             background: var(--bg-nav);
-            padding: 0.1rem 0.5rem;
-            font-size: 0.55rem;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.6rem;
             font-weight: 600;
             color: var(--text-secondary);
             display: inline-block;
@@ -880,8 +971,8 @@
             background: none;
             border: none;
             color: var(--text-light);
-            padding: 0.2rem 0.4rem;
-            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
             cursor: pointer;
             transition: var(--transition);
             border-radius: var(--radius-sm);
@@ -891,18 +982,22 @@
         .delete-btn:active {
             transform: scale(0.9);
         }
+        .delete-btn:hover {
+            background: var(--color-danger-light);
+            color: var(--color-danger);
+        }
 
         /* ========== TARJETAS MÓVIL ========== */
         .mobile-card-list {
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
-            padding: 0.4rem;
+            gap: 0.5rem;
+            padding: 0.5rem;
         }
         .mobile-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.6rem 0.8rem;
+            padding: 0.7rem 0.9rem;
             border-radius: var(--radius-sm);
             display: flex;
             justify-content: space-between;
@@ -921,19 +1016,19 @@
         .mobile-card .card-info {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 3px;
             flex: 1;
             min-width: 0;
         }
         .mobile-card .card-concepto {
             font-weight: 600;
             color: var(--text-primary);
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             word-break: break-word;
         }
         .mobile-card .card-monto {
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
         }
         .mobile-card .card-monto.ingreso {
             color: var(--color-positive);
@@ -943,20 +1038,20 @@
         }
         .mobile-card .card-badges {
             display: flex;
-            gap: 3px;
+            gap: 4px;
             flex-wrap: wrap;
-            margin-top: 2px;
+            margin-top: 3px;
         }
         .mobile-card .card-badges .badge {
-            font-size: 0.5rem;
-            padding: 0.08rem 0.35rem;
+            font-size: 0.55rem;
+            padding: 0.1rem 0.4rem;
         }
         .btn-ver-detalle {
             background: var(--color-main);
             color: white;
             border: none;
-            padding: 0.3rem 0.6rem;
-            font-size: 0.6rem;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.65rem;
             cursor: pointer;
             transition: var(--transition);
             border-radius: var(--radius-sm);
@@ -969,6 +1064,9 @@
         .btn-ver-detalle:active {
             transform: scale(0.95);
         }
+        .btn-ver-detalle:hover {
+            background: var(--color-main-hover);
+        }
 
         /* ========== DETALLE ========== */
         .modal-detalle .modal-box {
@@ -977,9 +1075,9 @@
         .detalle-item {
             display: flex;
             justify-content: space-between;
-            padding: 0.35rem 0;
+            padding: 0.4rem 0;
             border-bottom: 1px solid var(--border-light);
-            font-size: 0.8rem;
+            font-size: 0.85rem;
         }
         .detalle-item:last-child {
             border-bottom: none;
@@ -1000,19 +1098,19 @@
         }
         .detalle-actions {
             display: flex;
-            gap: 0.6rem;
-            margin-top: 0.8rem;
+            gap: 0.8rem;
+            margin-top: var(--spacing-lg);
             justify-content: flex-end;
             flex-wrap: wrap;
         }
         .detalle-actions button {
-            padding: 0.35rem 1rem;
+            padding: 0.4rem 1.2rem;
             border: none;
             font-weight: 500;
             cursor: pointer;
             transition: var(--transition);
             border-radius: var(--radius-sm);
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             -webkit-touch-callout: none;
             user-select: none;
         }
@@ -1023,36 +1121,42 @@
             background: var(--color-danger);
             color: white;
         }
+        .btn-eliminar-detalle:hover {
+            background: var(--color-danger-hover);
+        }
         .btn-cerrar-detalle {
             background: var(--bg-nav);
             color: var(--text-primary);
+        }
+        .btn-cerrar-detalle:hover {
+            opacity: 0.85;
         }
 
         /* ========== PERFIL ========== */
         .profile-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 0.8rem;
+            gap: var(--spacing-lg);
         }
         .profile-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.8rem 1rem;
+            padding: 1.2rem 1.2rem 1.5rem;
             border-radius: var(--radius);
             transition: var(--transition);
             box-shadow: var(--shadow-card);
         }
-        .profile-card:active {
-            transform: scale(0.99);
+        .profile-card:hover {
+            box-shadow: var(--shadow-hover-card);
         }
         .profile-card h3 {
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.5px;
             color: var(--text-secondary);
-            margin-bottom: 0.6rem;
+            margin-bottom: var(--spacing-md);
             border-bottom: 1px solid var(--border-light);
-            padding-bottom: 0.4rem;
+            padding-bottom: 0.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -1061,8 +1165,8 @@
             background: var(--color-main);
             color: white;
             border: none;
-            padding: 0.12rem 0.5rem;
-            font-size: 0.6rem;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.65rem;
             cursor: pointer;
             border-radius: var(--radius-sm);
             font-weight: 500;
@@ -1073,12 +1177,15 @@
         .profile-card h3 .btn-edit-profile:active {
             transform: scale(0.95);
         }
+        .profile-card h3 .btn-edit-profile:hover {
+            background: var(--color-main-hover);
+        }
         .profile-field {
             display: flex;
             justify-content: space-between;
-            padding: 0.25rem 0;
+            padding: 0.35rem 0;
             border-bottom: 1px solid var(--border-light);
-            font-size: 0.8rem;
+            font-size: 0.85rem;
         }
         .profile-field:last-child {
             border-bottom: none;
@@ -1099,18 +1206,19 @@
         }
 
         .profile-actions {
-            margin-top: 0.6rem;
-            padding-top: 0.6rem;
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
             border-top: 1px solid var(--border-light);
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
+            gap: var(--spacing-sm);
         }
+
         .security-buttons {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.3rem;
-            margin-top: 0.4rem;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
         }
         .security-buttons .btn-sm {
             flex: 1;
@@ -1121,13 +1229,13 @@
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            margin-bottom: 0.8rem;
+            gap: 0.6rem;
+            margin-bottom: var(--spacing-lg);
         }
         .stat-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.6rem 0.7rem;
+            padding: 0.8rem 0.9rem;
             border-radius: var(--radius);
             transition: var(--transition);
             box-shadow: var(--shadow-card);
@@ -1147,6 +1255,13 @@
         .stat-card:active {
             transform: scale(0.98);
         }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover-card);
+        }
+        .stat-card:hover::before {
+            height: 4px;
+        }
         .stat-card.egreso-card::before {
             background: var(--color-danger);
         }
@@ -1156,7 +1271,7 @@
             align-items: flex-start;
         }
         .stat-card .stat-icon {
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             color: var(--color-main);
             opacity: 0.6;
         }
@@ -1164,14 +1279,14 @@
             color: var(--color-danger);
         }
         .stat-card .stat-label {
-            font-size: 0.5rem;
+            font-size: 0.55rem;
             text-transform: uppercase;
             letter-spacing: 0.3px;
             color: var(--text-secondary);
             font-weight: 600;
         }
         .stat-card .stat-value {
-            font-size: 0.95rem;
+            font-size: 1rem;
             font-weight: 700;
             color: var(--text-primary);
             margin-top: 0.05rem;
@@ -1183,9 +1298,9 @@
             color: var(--color-negative);
         }
         .stat-card .stat-sub {
-            font-size: 0.5rem;
+            font-size: 0.55rem;
             color: var(--text-secondary);
-            margin-top: 1px;
+            margin-top: 2px;
         }
 
         .dashboard-grid .stat-card:first-child {
@@ -1195,20 +1310,20 @@
         .detail-section {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 0.6rem;
-            margin-top: 0.6rem;
+            gap: 0.8rem;
+            margin-top: var(--spacing-md);
         }
         .detail-box {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.7rem 0.8rem;
+            padding: 0.8rem 1rem;
             border-radius: var(--radius);
             box-shadow: var(--shadow-card);
         }
         .detail-box h4 {
             font-weight: 600;
             color: var(--text-primary);
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.5rem;
             font-size: 0.7rem;
             text-transform: uppercase;
             letter-spacing: 0.3px;
@@ -1216,9 +1331,9 @@
         .detail-item {
             display: flex;
             justify-content: space-between;
-            padding: 0.2rem 0;
+            padding: 0.25rem 0;
             border-bottom: 1px solid var(--border-light);
-            font-size: 0.75rem;
+            font-size: 0.8rem;
         }
         .detail-item:last-child {
             border-bottom: none;
@@ -1232,9 +1347,9 @@
         }
         .progress-bar {
             width: 100%;
-            height: 3px;
+            height: 4px;
             background: var(--border-light);
-            margin-top: 0.1rem;
+            margin-top: 0.15rem;
             border-radius: 4px;
             overflow: hidden;
         }
@@ -1251,48 +1366,48 @@
         .conversion-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
+            gap: 0.6rem;
             margin-top: 0.3rem;
         }
         .conversion-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.5rem 0.6rem;
+            padding: 0.6rem 0.8rem;
             border-radius: var(--radius-sm);
             text-align: center;
             box-shadow: var(--shadow-card);
         }
         .conversion-card .conv-label {
-            font-size: 0.5rem;
+            font-size: 0.55rem;
             text-transform: uppercase;
             color: var(--text-secondary);
             font-weight: 600;
             letter-spacing: 0.3px;
         }
         .conversion-card .conv-value {
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             font-weight: 700;
             color: var(--text-primary);
-            margin-top: 1px;
+            margin-top: 2px;
         }
 
         .info-banner {
-            margin-top: 0.6rem;
+            margin-top: var(--spacing-md);
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.5rem 0.8rem;
+            padding: 0.6rem 1rem;
             color: var(--text-primary);
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             flex-wrap: wrap;
             border-radius: var(--radius-sm);
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             box-shadow: var(--shadow-card);
         }
         .info-banner i {
             color: var(--color-main);
-            font-size: 0.9rem;
+            font-size: 1rem;
         }
 
         /* ========== LOGIN ========== */
@@ -1319,7 +1434,7 @@
         }
         .login-box {
             background: var(--login-bg);
-            padding: 1.8rem 1.2rem;
+            padding: 2rem 1.5rem;
             max-width: 380px;
             width: 100%;
             border: 1px solid var(--border-color);
@@ -1331,52 +1446,60 @@
         .login-box h2 {
             text-align: center;
             color: var(--text-primary);
-            margin-bottom: 0.2rem;
-            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+            font-size: 1.3rem;
         }
         .login-box p {
             text-align: center;
             color: var(--text-secondary);
-            font-size: 0.8rem;
-            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            margin-bottom: var(--spacing-lg);
         }
         .login-box .form-row {
-            margin-bottom: 0.6rem;
+            margin-bottom: var(--spacing-md);
         }
         .login-box .form-row input {
-            padding: 0.6rem 0.8rem;
+            padding: 0.7rem 0.9rem;
             background: var(--bg-input);
             color: var(--text-primary);
             border-color: var(--border-color);
-            font-size: 0.9rem;
+            font-size: 0.95rem;
         }
         .btn-login {
             width: 100%;
-            padding: 0.7rem;
+            padding: 0.8rem;
             background: var(--color-main);
             color: white;
             border: none;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             cursor: pointer;
             border-radius: var(--radius-sm);
             transition: var(--transition);
             -webkit-touch-callout: none;
             user-select: none;
+            margin-top: var(--spacing-sm);
         }
         .btn-login:active {
             transform: scale(0.97);
         }
+        .btn-login:hover {
+            background: var(--color-main-hover);
+            transform: translateY(-1px);
+        }
         .login-toggle {
             text-align: center;
-            margin-top: 0.6rem;
-            font-size: 0.75rem;
+            margin-top: var(--spacing-md);
+            font-size: 0.8rem;
             color: var(--text-secondary);
         }
         .login-toggle a {
             color: var(--color-main);
             cursor: pointer;
             font-weight: 600;
+        }
+        .login-toggle a:hover {
+            text-decoration: underline;
         }
 
         /* ========== BIENVENIDA ========== */
@@ -1417,8 +1540,8 @@
             max-width: 400px;
         }
         .welcome-content .welcome-icon {
-            font-size: 3rem;
-            margin-bottom: 0.8rem;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
             animation: pulse 2s infinite;
         }
         @keyframes pulse {
@@ -1427,35 +1550,35 @@
             50% { transform: scale(1.05); }
         }
         .welcome-content h1 {
-            font-size: 1.8rem;
+            font-size: 2rem;
             font-weight: 700;
-            margin-bottom: 0.2rem;
+            margin-bottom: 0.3rem;
             letter-spacing: -0.3px;
         }
         .welcome-content .welcome-sub {
-            font-size: 0.9rem;
+            font-size: 1rem;
             opacity: 0.9;
             margin-bottom: 0.2rem;
         }
         .welcome-content .welcome-user {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: 600;
             margin: 0.3rem 0;
         }
         .welcome-content .welcome-time {
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             opacity: 0.8;
-            margin-top: 0.2rem;
+            margin-top: 0.3rem;
         }
         .welcome-content .welcome-loading {
             margin-top: 1.2rem;
             display: flex;
             justify-content: center;
-            gap: 0.3rem;
+            gap: 0.4rem;
         }
         .welcome-content .welcome-loading span {
-            width: 8px;
-            height: 8px;
+            width: 10px;
+            height: 10px;
             background: rgba(255, 255, 255, 0.3);
             border-radius: 50%;
             animation: dotPulse 1.4s ease-in-out infinite both;
@@ -1479,27 +1602,27 @@
             transform: translateX(-50%);
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
             max-width: 400px;
             width: 92%;
-            z-index: 3000;
+            z-index: 4000;
             pointer-events: none;
         }
         .toast {
             background: var(--toast-bg);
             border: 1px solid var(--border-color);
-            padding: 0.6rem 1rem;
+            padding: 0.7rem 1.2rem;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10);
             color: var(--text-primary);
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             animation: slideIn 0.3s ease;
             border-radius: var(--radius-sm);
             position: relative;
             overflow: hidden;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             pointer-events: auto;
         }
         .toast::before {
@@ -1508,7 +1631,7 @@
             left: 0;
             top: 0;
             bottom: 0;
-            width: 3px;
+            width: 4px;
         }
         .toast.success::before {
             background: var(--color-positive);
@@ -1517,7 +1640,7 @@
             background: var(--color-danger);
         }
         .toast i {
-            font-size: 1rem;
+            font-size: 1.1rem;
         }
         .toast i.success {
             color: var(--color-positive);
@@ -1541,29 +1664,35 @@
             display: flex;
             flex-direction: column;
             gap: 2px;
-            padding: 0.25rem 0;
+            padding: 0.3rem 0;
             border-bottom: 1px solid var(--border-light);
         }
         .capital-row:last-child {
             border-bottom: none;
         }
         .capital-row .capital-label {
-            font-size: 0.6rem;
+            font-size: 0.65rem;
             color: var(--text-secondary);
             font-weight: 500;
         }
         .capital-row .capital-value {
             font-weight: 600;
             color: var(--text-primary);
-            font-size: 0.9rem;
+            font-size: 0.95rem;
         }
 
         .btn-central-wrapper {
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 140px;
+            min-height: 160px;
             padding: 0.5rem;
+        }
+
+        .separator {
+            height: 1px;
+            background: var(--border-light);
+            margin: var(--spacing-lg) 0;
         }
 
         /* ========== RESPONSIVE ========== */
@@ -1594,7 +1723,7 @@
                 display: flex !important;
                 gap: 0.3rem;
                 background: var(--bg-nav);
-                padding: 0.2rem;
+                padding: 0.25rem;
                 border: 1px solid var(--border-color);
                 border-radius: var(--radius-sm);
                 overflow-x: auto;
@@ -1604,9 +1733,9 @@
             .desktop-nav button {
                 background: transparent;
                 border: none;
-                padding: 0.4rem 0.9rem;
+                padding: 0.5rem 1rem;
                 font-weight: 500;
-                font-size: 0.75rem;
+                font-size: 0.8rem;
                 color: var(--text-secondary);
                 cursor: pointer;
                 transition: var(--transition);
@@ -1617,7 +1746,7 @@
                 user-select: none;
             }
             .desktop-nav button i {
-                margin-right: 4px;
+                margin-right: 5px;
             }
             .desktop-nav button.active {
                 background: var(--bg-secondary);
@@ -1625,6 +1754,9 @@
                 font-weight: 600;
                 color: var(--color-main);
                 box-shadow: var(--shadow-card);
+            }
+            .desktop-nav button:hover:not(.active) {
+                background: var(--color-main-light);
             }
 
             .dashboard-grid {
@@ -1646,21 +1778,21 @@
                 display: none;
             }
             .btn-registro-principal {
-                padding: 1.2rem 2.5rem;
-                font-size: 1.1rem;
+                padding: 1.4rem 3rem;
+                font-size: 1.2rem;
                 max-width: 400px;
             }
             .modal-box {
-                padding: 1.8rem 2rem;
+                padding: 2rem 2.2rem 2.2rem;
             }
             .login-box {
-                padding: 2rem 2.5rem;
+                padding: 2.5rem 2.8rem;
             }
             .welcome-content .welcome-icon {
-                font-size: 4rem;
+                font-size: 4.5rem;
             }
             .welcome-content h1 {
-                font-size: 2.2rem;
+                font-size: 2.5rem;
             }
             .btn-primary,
             .btn-danger,
@@ -1700,28 +1832,28 @@
                 height: 2px;
             }
             .stat-card .stat-value {
-                font-size: 0.85rem;
+                font-size: 0.9rem;
             }
             .stat-card {
-                padding: 0.5rem 0.6rem;
+                padding: 0.6rem 0.7rem;
             }
             .conversion-card .conv-value {
-                font-size: 0.8rem;
+                font-size: 0.85rem;
             }
             .modal-box {
                 padding: 0.8rem 0.8rem 1rem;
             }
             .login-box {
-                padding: 1.2rem 1rem;
+                padding: 1.5rem 1.2rem;
             }
             .welcome-content h1 {
-                font-size: 1.3rem;
+                font-size: 1.5rem;
             }
             .welcome-content .welcome-user {
-                font-size: 1rem;
+                font-size: 1.1rem;
             }
             .welcome-content .welcome-icon {
-                font-size: 2.5rem;
+                font-size: 2.8rem;
             }
             .toast-container {
                 max-width: 95%;
@@ -1753,9 +1885,12 @@
                 width: 100%;
             }
             .btn-registro-principal {
-                padding: 0.8rem 1.2rem;
-                font-size: 0.9rem;
+                padding: 0.9rem 1.5rem;
+                font-size: 0.95rem;
                 max-width: 100%;
+            }
+            .registro-tipo-selector {
+                flex-direction: column;
             }
         }
 
@@ -1847,15 +1982,15 @@
                 <i class="fas fa-plus-circle"></i> Ingresar registro
             </button>
         </div>
-        <div style="margin-top:0.6rem; text-align:center; color:var(--text-secondary); font-size:0.7rem; border-top:1px solid var(--border-light); padding-top:0.6rem;">
+        <div style="margin-top: var(--spacing-md); text-align:center; color:var(--text-secondary); font-size:0.75rem; border-top:1px solid var(--border-light); padding-top:var(--spacing-md);">
             <i class="fas fa-info-circle"></i> Haga clic para registrar un ingreso o egreso
         </div>
     </section>
 
     <section id="sectionList" class="section">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem; flex-wrap:wrap; gap:0.3rem;">
-            <h3 style="font-weight:600; color:var(--text-primary); font-size:0.85rem;"><i class="fas fa-list-ul" style="color:var(--color-main);"></i> Historial</h3>
-            <span style="font-size:0.65rem; color:var(--text-secondary); background:var(--bg-nav); padding:0.15rem 0.7rem; border-radius:20px;">Total: <span id="totalRegistros">0</span></span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--spacing-sm); flex-wrap:wrap; gap:0.3rem;">
+            <h3 class="section-title"><i class="fas fa-list-ul" style="color:var(--color-main);"></i> Historial de movimientos</h3>
+            <span style="font-size:0.65rem; color:var(--text-secondary); background:var(--bg-nav); padding:0.2rem 0.8rem; border-radius:20px;">Total: <span id="totalRegistros">0</span></span>
         </div>
 
         <div class="table-wrapper desktop-table">
@@ -1888,15 +2023,15 @@
     <section id="sectionDashboard" class="section">
         <div class="dashboard-grid" id="dashboardGrid"></div>
 
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); padding:0.6rem 0.8rem; border-radius:var(--radius); margin-bottom:0.8rem; box-shadow:var(--shadow-card);">
-            <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:0.2rem; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.3px;">
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); padding:0.8rem 1rem; border-radius:var(--radius); margin-bottom:var(--spacing-lg); box-shadow:var(--shadow-card);">
+            <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:0.3rem; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.3px;">
                 <i class="fas fa-exchange-alt" style="color:var(--color-main);"></i> Conversión
             </h4>
             <div class="conversion-grid" id="conversionGrid">
                 <div class="conversion-card"><div class="conv-label" id="convLabel1">Moneda 1</div><div class="conv-value" id="convVal1">0.00</div></div>
                 <div class="conversion-card"><div class="conv-label" id="convLabel2">Moneda 2</div><div class="conv-value" id="convVal2">0.00</div></div>
             </div>
-            <div style="font-size:0.55rem; color:var(--text-secondary); margin-top:0.2rem; text-align:center;">
+            <div style="font-size:0.6rem; color:var(--text-secondary); margin-top:0.3rem; text-align:center;">
                 <i class="fas fa-info-circle"></i> Balance total en ambas monedas
             </div>
         </div>
@@ -1946,7 +2081,7 @@
             </div>
         </div>
 
-        <div class="profile-card" style="margin-top:0.6rem;">
+        <div class="profile-card" style="margin-top:var(--spacing-md);">
             <h3><i class="fas fa-shield-alt"></i> Seguridad</h3>
             <div id="securityInfo">
                 <div class="profile-field"><span class="label">Código de seguridad</span><span class="value" id="viewSecurity">No configurado</span></div>
@@ -1975,52 +2110,59 @@
     </div>
 </div>
 
-<!-- ========== MODAL REGISTRO (sin paso de continuar) ========== -->
+<!-- ========== MODAL REGISTRO ========== -->
 <div class="modal-overlay" id="modalOverlay">
     <div class="modal-box">
         <div class="modal-header">
             <h2 id="modalTitle">Nuevo registro</h2>
             <button class="modal-close" id="modalCloseBtn">&times;</button>
         </div>
+        <!-- Selector de tipo (visible inicialmente) -->
         <div class="registro-tipo-selector" id="registroTipoSelector">
             <button id="tipoIngreso" data-tipo="ingreso"><i class="fas fa-arrow-up"></i> Ingreso</button>
             <button id="tipoEgreso" data-tipo="egreso"><i class="fas fa-arrow-down"></i> Egreso</button>
         </div>
-        <form id="formModal">
-            <div class="form-registro">
-                <div class="form-row">
-                    <label>Concepto</label>
-                    <input type="text" id="modalConcepto" placeholder="Ej. Almuerzo" required>
-                </div>
-                <div class="form-row">
-                    <label>Monto (en moneda de registro)</label>
-                    <input type="number" id="modalMonto" placeholder="0.00" step="0.01" min="0.01" required>
-                </div>
-                <div class="form-row">
-                    <label>Categoría</label>
-                    <select id="modalCategoria">
-                        <option value="Comida">🍔 Comida</option>
-                        <option value="Transporte">🚗 Transporte</option>
-                        <option value="Ahorro">🏦 Ahorro</option>
-                        <option value="Entretenimiento">🎬 Entretenimiento</option>
-                        <option value="Salud">💊 Salud</option>
-                        <option value="Otros">📦 Otros</option>
-                    </select>
-                </div>
-                <div class="form-row">
-                    <label>Tipo de pago</label>
-                    <select id="modalPago">
-                        <option value="Efectivo">💵 Efectivo</option>
-                        <option value="Tarjeta">💳 Tarjeta</option>
-                    </select>
-                </div>
+        <!-- Formulario (oculto inicialmente) -->
+        <div id="formContainer" style="display:none;">
+            <div class="registro-volver-container">
+                <button class="btn-volver" id="btnVolverTipo"><i class="fas fa-arrow-left"></i> Volver</button>
             </div>
-            <button type="submit" class="btn-add-modal" id="btnAddModal"><i class="fas fa-save"></i> Añadir</button>
-        </form>
+            <form id="formModal">
+                <div class="form-registro">
+                    <div class="form-row">
+                        <label>Concepto</label>
+                        <input type="text" id="modalConcepto" placeholder="Ej. Almuerzo" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Monto (en moneda de registro)</label>
+                        <input type="number" id="modalMonto" placeholder="0.00" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-row">
+                        <label>Categoría</label>
+                        <select id="modalCategoria">
+                            <option value="Comida">🍔 Comida</option>
+                            <option value="Transporte">🚗 Transporte</option>
+                            <option value="Ahorro">🏦 Ahorro</option>
+                            <option value="Entretenimiento">🎬 Entretenimiento</option>
+                            <option value="Salud">💊 Salud</option>
+                            <option value="Otros">📦 Otros</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label>Tipo de pago</label>
+                        <select id="modalPago">
+                            <option value="Efectivo">💵 Efectivo</option>
+                            <option value="Tarjeta">💳 Tarjeta</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-add-modal" id="btnAddModal"><i class="fas fa-save"></i> Añadir</button>
+            </form>
+        </div>
     </div>
 </div>
 
-<!-- ========== MODAL CÓDIGO DE SEGURIDAD (flotante) ========== -->
+<!-- ========== MODAL SEGURIDAD ========== -->
 <div class="modal-overlay modal-security" id="modalSecurityOverlay">
     <div class="modal-box">
         <div class="modal-header">
@@ -2173,8 +2315,11 @@
             isRegisterMode: false,
             selectedTipo: null,
             currentDetalleIndex: -1,
-            securityCallback: null,
-            securityAction: ''
+            pendingSecurityCallback: null,
+            pendingSecurityAction: '',
+            welcomeShownGlobal: false,
+            lastSection: 'sectionHome',
+            demoLoaded: {} // Para controlar qué usuarios ya tienen demo cargada
         };
 
         const defaultPerfil = {
@@ -2248,6 +2393,8 @@
         const registroTipoSelector = $('registroTipoSelector');
         const tipoIngreso = $('tipoIngreso');
         const tipoEgreso = $('tipoEgreso');
+        const formContainer = $('formContainer');
+        const btnVolverTipo = $('btnVolverTipo');
         const formModal = $('formModal');
         const modalConcepto = $('modalConcepto');
         const modalMonto = $('modalMonto');
@@ -2336,7 +2483,13 @@
         // 5. NAVEGACIÓN
         // ========================================================================
         function navigateTo(sectionId) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => {
+                if (s.classList.contains('active')) {
+                    state.lastSection = s.id;
+                }
+                s.classList.remove('active');
+            });
+            
             const target = $(sectionId);
             if (target) target.classList.add('active');
 
@@ -2348,8 +2501,28 @@
             const menuBtn = menuItems.querySelector(`[data-section="${sectionId}"]`);
             if (menuBtn) menuBtn.classList.add('active');
 
-            if (sectionId === 'sectionProfile') verificarAccesoPerfil();
+            if (sectionId === 'sectionProfile') {
+                verificarAccesoPerfil();
+            }
             if (sectionId === 'sectionDashboard') renderDashboard();
+        }
+
+        function volverASeccionAnterior() {
+            const lastSection = state.lastSection || 'sectionHome';
+            navigateTo(lastSection);
+        }
+
+        function verificarAccesoPerfil() {
+            const security = getSecurity();
+            if (!security) {
+                return;
+            }
+            if (window._perfilVerificado) return;
+            
+            showSecurityModal('acceder al perfil', () => {
+                window._perfilVerificado = true;
+                actualizarVistasPerfil();
+            }, true);
         }
 
         desktopNav.querySelectorAll('button').forEach(btn => {
@@ -2367,54 +2540,76 @@
         });
 
         // ========================================================================
-        // 6. MODAL DE SEGURIDAD (flotante)
+        // 6. MODAL DE SEGURIDAD
         // ========================================================================
-        function showSecurityModal(action, callback) {
-            state.securityAction = action;
-            state.securityCallback = callback;
+        function showSecurityModal(action, callback, isForProfile = false) {
+            state.pendingSecurityAction = action;
+            state.pendingSecurityCallback = callback;
             securityMessage.textContent = `Ingrese el código de seguridad para ${action}`;
             securityInput.value = '';
-            securityInput.focus();
+            modalSecurityOverlay.style.zIndex = '3000';
             modalSecurityOverlay.classList.add('open');
+            modalSecurityOverlay._isForProfile = isForProfile;
+            setTimeout(() => securityInput.focus(), 100);
         }
 
-        function closeSecurityModal() {
+        function cancelSecurity() {
+            const isForProfile = modalSecurityOverlay._isForProfile || false;
             modalSecurityOverlay.classList.remove('open');
-            state.securityCallback = null;
-            state.securityAction = '';
+            state.pendingSecurityCallback = null;
+            state.pendingSecurityAction = '';
+            securityInput.value = '';
+            
+            if (isForProfile) {
+                volverASeccionAnterior();
+            }
         }
 
-        modalSecurityCloseBtn.addEventListener('click', closeSecurityModal);
-        modalSecurityOverlay.addEventListener('click', function(e) {
-            if (e.target === this) closeSecurityModal();
-        });
-
-        securityConfirmBtn.addEventListener('click', function() {
+        function confirmSecurity() {
             const pass = securityInput.value.trim();
             const security = getSecurity();
+            
             if (!security) {
                 showToast('No hay código de seguridad configurado', 'fa-exclamation-triangle', 'warning');
-                closeSecurityModal();
+                cancelSecurity();
                 return;
             }
+            
             if (pass === security || pass === 'COD-2004') {
-                closeSecurityModal();
-                if (state.securityCallback) {
-                    state.securityCallback();
-                    state.securityCallback = null;
+                const callback = state.pendingSecurityCallback;
+                const action = state.pendingSecurityAction;
+                const isForProfile = modalSecurityOverlay._isForProfile || false;
+                
+                modalSecurityOverlay.classList.remove('open');
+                securityInput.value = '';
+                
+                if (callback && typeof callback === 'function') {
+                    setTimeout(() => {
+                        callback();
+                    }, 150);
                 }
+                
+                state.pendingSecurityCallback = null;
+                state.pendingSecurityAction = '';
+                showToast(`✅ Verificación exitosa para: ${action}`, 'fa-check-circle', 'success');
             } else {
-                showToast('Código incorrecto', 'fa-exclamation-triangle', 'warning');
+                showToast('❌ Código de seguridad incorrecto', 'fa-exclamation-triangle', 'warning');
                 securityInput.value = '';
                 securityInput.focus();
             }
+        }
+
+        modalSecurityCloseBtn.addEventListener('click', cancelSecurity);
+        modalSecurityOverlay.addEventListener('click', function(e) {
+            if (e.target === this) cancelSecurity();
         });
 
-        securityCancelBtn.addEventListener('click', closeSecurityModal);
+        securityConfirmBtn.addEventListener('click', confirmSecurity);
+        securityCancelBtn.addEventListener('click', cancelSecurity);
 
         securityInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') securityConfirmBtn.click();
-            if (e.key === 'Escape') closeSecurityModal();
+            if (e.key === 'Enter') confirmSecurity();
+            if (e.key === 'Escape') cancelSecurity();
         });
 
         function verifyPassword(action, callback) {
@@ -2423,7 +2618,7 @@
                 showToast('No hay código de seguridad configurado', 'fa-exclamation-triangle', 'warning');
                 return;
             }
-            showSecurityModal(action, callback);
+            showSecurityModal(action, callback, false);
         }
 
         // ========================================================================
@@ -2452,6 +2647,8 @@
                     if (data.session) {
                         state.currentUser = user;
                         state.isLoggedIn = true;
+                        state.welcomeShownGlobal = data.welcomeShown || false;
+                        state.demoLoaded[user] = data.demoLoaded || false;
                         loginOverlay.classList.remove('open');
                         return true;
                     }
@@ -2517,6 +2714,20 @@
         function setWelcomeShown(val) {
             if (!state.currentUser || !state.users[state.currentUser]) return;
             state.users[state.currentUser].welcomeShown = val;
+            state.welcomeShownGlobal = val;
+            saveUsers();
+        }
+
+        function getDemoLoaded() {
+            const data = getCurrentUserData();
+            if (!data) return false;
+            return data.demoLoaded || false;
+        }
+
+        function setDemoLoaded(val) {
+            if (!state.currentUser || !state.users[state.currentUser]) return;
+            state.users[state.currentUser].demoLoaded = val;
+            state.demoLoaded[state.currentUser] = val;
             saveUsers();
         }
 
@@ -2553,11 +2764,14 @@
                     idCounter: 0,
                     security: '',
                     welcomeShown: false,
+                    demoLoaded: false,
                     session: true
                 };
                 state.currentUser = user;
                 state.isLoggedIn = true;
                 state.isRegisterMode = false;
+                state.welcomeShownGlobal = false;
+                state.demoLoaded[user] = false;
                 saveUsers();
                 loginOverlay.classList.remove('open');
                 showToast('Cuenta creada exitosamente', 'fa-check-circle', 'success');
@@ -2577,6 +2791,8 @@
             state.users[user].session = true;
             state.currentUser = user;
             state.isLoggedIn = true;
+            state.welcomeShownGlobal = state.users[user].welcomeShown || false;
+            state.demoLoaded[user] = state.users[user].demoLoaded || false;
             saveUsers();
             loginOverlay.classList.remove('open');
             showToast('Bienvenido de vuelta', 'fa-check-circle', 'success');
@@ -2611,6 +2827,7 @@
             }
             state.isLoggedIn = false;
             state.currentUser = null;
+            window._perfilVerificado = false;
             showToast('Sesión cerrada', 'fa-sign-out-alt', 'warning');
             loginOverlay.classList.add('open');
             welcomeScreen.classList.add('hidden');
@@ -2624,17 +2841,27 @@
         function afterLogin() {
             const perfil = getPerfil();
             if (!perfil) return;
-            if (!getWelcomeShown()) {
+            
+            if (!state.welcomeShownGlobal) {
                 mostrarWelcome();
             } else {
                 welcomeScreen.style.display = 'none';
             }
+            
             actualizarVistasPerfil();
+            
+            // Cargar demo solo si nunca se ha cargado para este usuario
+            if (!getDemoLoaded()) {
+                loadDemo(state.currentUser);
+                setDemoLoaded(true);
+            }
+            
             renderTabla();
             renderDashboard();
             navigateTo('sectionHome');
             if (tasaDisplay) tasaDisplay.textContent = perfil.tasa || 36.62;
             menuUserName.textContent = perfil.nombre || 'Usuario';
+            window._perfilVerificado = false;
         }
 
         // ========================================================================
@@ -2862,6 +3089,9 @@
                 btn.addEventListener('click', function(e) {
                     e.stopPropagation();
                     const idx = parseInt(this.dataset.index);
+                    if (modalDetalleOverlay.classList.contains('open')) {
+                        cerrarDetalle();
+                    }
                     verifyPassword('eliminar este registro', () => {
                         const trans = getTransactions();
                         const removed = trans[idx];
@@ -2920,7 +3150,9 @@
             modalDetalleOverlay.classList.add('open');
         }
 
-        function cerrarDetalle() { modalDetalleOverlay.classList.remove('open'); }
+        function cerrarDetalle() { 
+            modalDetalleOverlay.classList.remove('open'); 
+        }
 
         detalleCloseBtn.addEventListener('click', cerrarDetalle);
         detalleCerrarBtn.addEventListener('click', cerrarDetalle);
@@ -2928,12 +3160,12 @@
 
         detalleEliminarBtn.addEventListener('click', function() {
             if (state.currentDetalleIndex < 0) return;
+            cerrarDetalle();
             verifyPassword('eliminar este registro', () => {
                 const trans = getTransactions();
                 const removed = trans[state.currentDetalleIndex];
                 trans.splice(state.currentDetalleIndex, 1);
                 setTransactions(trans);
-                cerrarDetalle();
                 renderTabla();
                 renderDashboard();
                 showToast(`Eliminado: ${removed.descripcion}`, 'fa-trash-alt', 'warning');
@@ -2965,26 +3197,55 @@
         }
 
         // ========================================================================
-        // 17. MODAL REGISTRO (sin paso de continuar)
+        // 17. MODAL REGISTRO (con flujo mejorado)
         // ========================================================================
         let selectedTipo = null;
+
+        function mostrarFormularioRegistro(tipo) {
+            selectedTipo = tipo;
+            // Ocultar selector de tipo, mostrar formulario
+            registroTipoSelector.style.display = 'none';
+            formContainer.style.display = 'block';
+            
+            if (tipo === 'ingreso') {
+                modalTitle.textContent = 'Nuevo Ingreso';
+                btnAddModal.className = 'btn-add-modal';
+                btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir ingreso';
+            } else {
+                modalTitle.textContent = 'Nuevo Egreso';
+                btnAddModal.className = 'btn-add-modal egreso-btn';
+                btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir egreso';
+            }
+            modalConcepto.value = '';
+            modalMonto.value = '';
+            modalCategoria.value = 'Comida';
+            modalPago.value = 'Efectivo';
+            setTimeout(() => modalConcepto.focus(), 100);
+        }
+
+        function volverAlSelector() {
+            selectedTipo = null;
+            registroTipoSelector.style.display = 'flex';
+            formContainer.style.display = 'none';
+            modalTitle.textContent = 'Nuevo registro';
+            tipoIngreso.classList.remove('selected', 'egreso-selected');
+            tipoEgreso.classList.remove('selected', 'egreso-selected');
+        }
 
         tipoIngreso.addEventListener('click', function() {
             document.querySelectorAll('.registro-tipo-selector button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
             this.classList.add('selected');
-            selectedTipo = 'ingreso';
-            modalTitle.textContent = 'Nuevo Ingreso';
-            btnAddModal.className = 'btn-add-modal';
-            btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir ingreso';
+            mostrarFormularioRegistro('ingreso');
         });
 
         tipoEgreso.addEventListener('click', function() {
             document.querySelectorAll('.registro-tipo-selector button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
             this.classList.add('selected', 'egreso-selected');
-            selectedTipo = 'egreso';
-            modalTitle.textContent = 'Nuevo Egreso';
-            btnAddModal.className = 'btn-add-modal egreso-btn';
-            btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir egreso';
+            mostrarFormularioRegistro('egreso');
+        });
+
+        btnVolverTipo.addEventListener('click', function() {
+            volverAlSelector();
         });
 
         function openModal() {
@@ -2994,7 +3255,10 @@
                 return;
             }
             modalOverlay.classList.add('open');
+            // Resetear estado
             selectedTipo = null;
+            registroTipoSelector.style.display = 'flex';
+            formContainer.style.display = 'none';
             tipoIngreso.classList.remove('selected', 'egreso-selected');
             tipoEgreso.classList.remove('selected', 'egreso-selected');
             modalTitle.textContent = 'Nuevo registro';
@@ -3002,11 +3266,20 @@
             modalMonto.value = '';
             modalCategoria.value = 'Comida';
             modalPago.value = 'Efectivo';
-            btnAddModal.className = 'btn-add-modal';
-            btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir';
         }
 
-        function closeModal() { modalOverlay.classList.remove('open'); }
+        function closeModal() { 
+            modalOverlay.classList.remove('open');
+            // Resetear al cerrar
+            setTimeout(() => {
+                registroTipoSelector.style.display = 'flex';
+                formContainer.style.display = 'none';
+                selectedTipo = null;
+                tipoIngreso.classList.remove('selected', 'egreso-selected');
+                tipoEgreso.classList.remove('selected', 'egreso-selected');
+                modalTitle.textContent = 'Nuevo registro';
+            }, 100);
+        }
 
         btnAbrirModal.addEventListener('click', openModal);
         modalCloseBtn.addEventListener('click', closeModal);
@@ -3033,7 +3306,6 @@
             const pago = modalPago.value;
             const tipo = selectedTipo;
 
-            // Verificar si hay suficiente capital para egresos
             const perfil = getPerfil();
             if (tipo === 'egreso') {
                 let capitalDisponible = 0;
@@ -3047,7 +3319,6 @@
                     showToast(`No hay suficiente capital en ${pago}. Disponible: ${formatNumber(capitalDisponible)} ${sim}`, 'fa-exclamation-triangle', 'warning');
                     return;
                 }
-                // Descontar del capital correspondiente
                 if (pago === 'Efectivo') {
                     perfil.capitalEfectivo = (perfil.capitalEfectivo || 0) - monto;
                 } else {
@@ -3055,7 +3326,6 @@
                 }
                 setPerfil(perfil);
             } else {
-                // Los ingresos aumentan el capital en efectivo por defecto
                 perfil.capitalEfectivo = (perfil.capitalEfectivo || 0) + monto;
                 setPerfil(perfil);
             }
@@ -3087,7 +3357,10 @@
         function verificarYEditar(action, callback) {
             if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
             const security = getSecurity();
-            if (!security) { showToast('Configure un código de seguridad primero', 'fa-exclamation-triangle', 'warning'); return; }
+            if (!security) { 
+                showToast('Configure un código de seguridad primero', 'fa-exclamation-triangle', 'warning'); 
+                return; 
+            }
             verifyPassword(action, callback);
         }
 
@@ -3249,6 +3522,7 @@
                     }
                     state.isLoggedIn = false;
                     state.currentUser = null;
+                    window._perfilVerificado = false;
                     showToast('Cuenta eliminada', 'fa-user-slash', 'warning');
                     loginOverlay.classList.add('open');
                     welcomeScreen.style.display = 'none';
@@ -3257,11 +3531,15 @@
         });
 
         // ========================================================================
-        // 19. DEMO
+        // 19. DEMO (solo se carga una vez por usuario)
         // ========================================================================
         function loadDemo(user) {
             const trans = state.users[user].transactions || [];
             if (trans.length > 0) return;
+            
+            // Solo cargar demo si no se ha cargado antes
+            if (state.demoLoaded[user]) return;
+            
             const demo = [
                 { desc: 'Comida supermercado', monto: 4500, categoria: 'Comida', tipoPago: 'Tarjeta', tipo: 'egreso' },
                 { desc: 'Gasolina', monto: 3800, categoria: 'Transporte', tipoPago: 'Efectivo', tipo: 'egreso' },
@@ -3280,6 +3558,8 @@
                 });
                 state.users[user].idCounter = (state.users[user].idCounter || 0) + 1;
             });
+            state.demoLoaded[user] = true;
+            state.users[user].demoLoaded = true;
             saveUsers();
         }
 
@@ -3296,6 +3576,8 @@
             if (data.session) {
                 state.currentUser = user;
                 state.isLoggedIn = true;
+                state.welcomeShownGlobal = data.welcomeShown || false;
+                state.demoLoaded[user] = data.demoLoaded || false;
                 sessionFound = true;
                 break;
             }
@@ -3303,8 +3585,9 @@
 
         if (sessionFound) {
             loginOverlay.classList.remove('open');
-            if (getTransactions().length === 0) {
+            if (getTransactions().length === 0 && !getDemoLoaded()) {
                 loadDemo(state.currentUser);
+                setDemoLoaded(true);
             }
             afterLogin();
         } else {
@@ -3321,7 +3604,7 @@
                 if (modalEditCapital.classList.contains('open')) modalEditCapital.classList.remove('open');
                 if (modalEditCurrency.classList.contains('open')) modalEditCurrency.classList.remove('open');
                 if (modalSetSecurity.classList.contains('open')) modalSetSecurity.classList.remove('open');
-                if (modalSecurityOverlay.classList.contains('open')) closeSecurityModal();
+                if (modalSecurityOverlay.classList.contains('open')) cancelSecurity();
                 if (menuSidebar.classList.contains('open')) toggleMenu(false);
             }
         });
