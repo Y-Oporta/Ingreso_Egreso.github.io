@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <title>FinControl Pro · Gestión financiera</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
@@ -38,6 +38,11 @@
             --radius: 12px;
             --radius-sm: 8px;
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+            --menu-width: 280px;
         }
 
         @media (prefers-color-scheme: dark) {
@@ -72,17 +77,34 @@
             }
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, 'Inter', 'Segoe UI', system-ui, sans-serif; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, 'Inter', 'Segoe UI', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            -webkit-touch-callout: none;
+        }
 
         body {
             background: var(--bg-primary);
             min-height: 100vh;
+            min-height: -webkit-fill-available;
             display: flex;
             justify-content: center;
             align-items: flex-start;
             padding: 0.5rem;
+            padding-top: max(0.5rem, var(--safe-top));
+            padding-bottom: max(0.5rem, var(--safe-bottom));
             transition: var(--transition);
             color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
         }
 
         .app-container {
@@ -91,78 +113,252 @@
             background: var(--bg-secondary);
             box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
             border: 1px solid var(--border-color);
-            padding: 1rem 0.8rem 1.2rem;
+            padding: 0.8rem 0.8rem 1rem;
             transition: var(--transition);
             animation: fadeIn 0.4s ease;
             border-radius: var(--radius);
             position: relative;
+            -webkit-overflow-scrolling: touch;
         }
 
-        @keyframes fadeIn { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
 
         /* ========== HEADER ========== */
         .header {
             display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
+            justify-content: space-between;
+            align-items: center;
             border-bottom: 2px solid var(--border-color);
-            padding: 0 0.4rem 0.8rem;
-            margin-bottom: 0.8rem;
+            padding: 0 0.2rem 0.6rem;
+            margin-bottom: 0.6rem;
         }
 
-        .header-top {
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .logo i {
+            font-size: 1.4rem;
+            color: var(--color-main);
+        }
+        .logo h1 {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+        .logo span {
+            font-weight: 400;
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+            margin-left: 2px;
+        }
+
+        .hamburger-btn {
+            background: var(--bg-nav);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.4rem 0.7rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            -webkit-touch-callout: none;
+            user-select: none;
+            position: relative;
+            z-index: 1001;
+        }
+        .hamburger-btn:active {
+            transform: scale(0.92);
+        }
+        .hamburger-btn span {
+            display: block;
+            width: 22px;
+            height: 2.5px;
+            background: var(--text-primary);
+            border-radius: 4px;
+            transition: var(--transition);
+            transform-origin: center;
+        }
+        .hamburger-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(4px, 4px);
+        }
+        .hamburger-btn.active span:nth-child(2) {
+            opacity: 0;
+            transform: scale(0);
+        }
+        .hamburger-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(4px, -4px);
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: -webkit-fill-available;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .menu-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--menu-width);
+            max-width: 85%;
+            height: 100%;
+            height: -webkit-fill-available;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            z-index: 1002;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 1.2rem 0.8rem;
+            padding-top: max(1.2rem, var(--safe-top));
+            padding-bottom: max(0.8rem, var(--safe-bottom));
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
+        }
+        .menu-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .menu-sidebar .menu-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 0.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1rem;
         }
-
-        .logo { display: flex; align-items: center; gap: 8px; }
-        .logo i { font-size: 1.6rem; color: var(--color-main); }
-        .logo h1 { font-weight: 700; font-size: 1.2rem; color: var(--text-primary); letter-spacing: -0.3px; }
-        .logo span { font-weight: 400; color: var(--text-secondary); font-size: 0.7rem; margin-left: 2px; }
-
-        .nav-tabs {
+        .menu-sidebar .menu-header .menu-logo {
             display: flex;
-            gap: 0.2rem;
-            background: var(--bg-nav);
-            padding: 0.2rem;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            flex-wrap: nowrap;
+            align-items: center;
+            gap: 8px;
         }
-        .nav-tabs button {
+        .menu-sidebar .menu-header .menu-logo i {
+            font-size: 1.4rem;
+            color: var(--color-main);
+        }
+        .menu-sidebar .menu-header .menu-logo h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .menu-sidebar .menu-close {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 0.2rem;
+            transition: var(--transition);
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
+        .menu-sidebar .menu-close:active {
+            transform: rotate(90deg);
+        }
+
+        .menu-sidebar .menu-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            flex: 1;
+        }
+        .menu-sidebar .menu-items button {
             background: transparent;
             border: none;
-            padding: 0.4rem 0.7rem;
+            padding: 0.7rem 0.8rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
             font-weight: 500;
-            font-size: 0.7rem;
             color: var(--text-secondary);
             cursor: pointer;
             transition: var(--transition);
-            border-radius: 6px;
-            white-space: nowrap;
-            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .nav-tabs button i { margin-right: 4px; }
-        .nav-tabs button.active {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            font-weight: 600;
+        .menu-sidebar .menu-items button i {
+            font-size: 1.1rem;
+            width: 1.6rem;
+            text-align: center;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+        .menu-sidebar .menu-items button:active {
+            transform: scale(0.96);
+            background: var(--color-main-light);
+        }
+        .menu-sidebar .menu-items button.active {
+            background: var(--color-main-light);
             color: var(--color-main);
-            box-shadow: var(--shadow-card);
+            font-weight: 600;
         }
-        .nav-tabs button:hover:not(.active) { background: var(--color-main-light); }
+        .menu-sidebar .menu-items button.active i {
+            color: var(--color-main);
+        }
 
-        /* ========== SECCIONES ========== */
-        .section { display: none; animation: slideUp 0.3s ease; }
-        .section.active { display: block; }
-        @keyframes slideUp { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+        .menu-sidebar .menu-footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        .menu-sidebar .menu-footer .menu-user {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 0.2rem 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .menu-sidebar .menu-footer .menu-user i {
+            color: var(--color-main);
+            font-size: 1rem;
+        }
 
-        /* ========== BOTONES MEJORADOS ========== */
+        .desktop-nav {
+            display: none;
+        }
+
+        .section {
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== BOTONES ========== */
         .btn-primary {
             background: var(--color-main);
             color: white;
@@ -179,9 +375,12 @@
             box-shadow: 0 2px 8px var(--shadow-color);
             width: 100%;
             justify-content: center;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .btn-primary:hover { background: var(--color-main-hover); transform: translateY(-1px); box-shadow: 0 4px 16px var(--shadow-hover); }
-        .btn-primary:active { transform: scale(0.97); }
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
 
         .btn-danger {
             background: var(--color-danger);
@@ -198,8 +397,12 @@
             gap: 6px;
             width: 100%;
             justify-content: center;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .btn-danger:hover { background: var(--color-danger-hover); transform: translateY(-1px); }
+        .btn-danger:active {
+            transform: scale(0.96);
+        }
 
         .btn-secondary {
             background: var(--text-secondary);
@@ -216,8 +419,12 @@
             gap: 6px;
             width: 100%;
             justify-content: center;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .btn-secondary:hover { opacity: 0.85; transform: translateY(-1px); }
+        .btn-secondary:active {
+            transform: scale(0.96);
+        }
 
         .btn-sm {
             padding: 0.3rem 0.8rem;
@@ -225,36 +432,19 @@
             width: auto;
         }
 
-        .btn-outline-sm {
-            background: transparent;
-            border: 1.5px solid var(--border-color);
-            color: var(--text-secondary);
-            padding: 0.2rem 0.6rem;
-            font-size: 0.65rem;
-            cursor: pointer;
-            border-radius: var(--radius-sm);
-            transition: var(--transition);
-            white-space: nowrap;
-        }
-        .btn-outline-sm:hover {
-            background: var(--color-main);
-            color: white;
-            border-color: var(--color-main);
-        }
-
         .btn-registro-principal {
             background: var(--color-main);
             color: white;
             border: none;
-            padding: 1.2rem 2rem;
-            font-size: 1.1rem;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             box-shadow: 0 4px 20px var(--shadow-color);
             border: 1px solid var(--color-main-hover);
             border-radius: var(--radius);
@@ -263,43 +453,77 @@
             margin: 0 auto;
             position: relative;
             overflow: hidden;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
         .btn-registro-principal::before {
             content: '';
             position: absolute;
-            top: 50%; left: 50%;
-            width: 0; height: 0;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
             border-radius: 50%;
-            background: rgba(255,255,255,0.12);
+            background: rgba(255, 255, 255, 0.12);
             transition: all 0.6s ease;
             transform: translate(-50%, -50%);
         }
-        .btn-registro-principal:hover::before { width: 400px; height: 400px; }
-        .btn-registro-principal:hover { background: var(--color-main-hover); transform: translateY(-2px); box-shadow: 0 8px 32px var(--shadow-hover); }
-        .btn-registro-principal:active { transform: scale(0.97); }
-        .btn-registro-principal i { font-size: 1.4rem; transition: transform 0.4s ease; }
-        .btn-registro-principal:hover i { transform: rotate(90deg); }
+        .btn-registro-principal:active::before {
+            width: 400px;
+            height: 400px;
+        }
+        .btn-registro-principal:active {
+            transform: scale(0.97);
+        }
+        .btn-registro-principal i {
+            font-size: 1.3rem;
+            transition: transform 0.4s ease;
+        }
 
         .btn-add-modal {
-            background: var(--color-main); color: white; border: none;
-            padding: 0.8rem 1.5rem; font-weight: 600; font-size: 0.95rem;
-            cursor: pointer; transition: var(--transition);
-            border: 1px solid var(--color-main-hover); width: 100%;
-            display: flex; justify-content: center; align-items: center; gap: 10px;
+            background: var(--color-main);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--color-main-hover);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
             border-radius: var(--radius-sm);
-            position: relative; overflow: hidden;
+            position: relative;
+            overflow: hidden;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
         .btn-add-modal::before {
-            content: ''; position: absolute; top: 50%; left: 50%;
-            width: 0; height: 0; border-radius: 50%;
-            background: rgba(255,255,255,0.08);
-            transition: all 0.6s ease; transform: translate(-50%, -50%);
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            transition: all 0.6s ease;
+            transform: translate(-50%, -50%);
         }
-        .btn-add-modal:hover::before { width: 500px; height: 500px; }
-        .btn-add-modal:hover { background: var(--color-main-hover); transform: translateY(-1px); box-shadow: 0 4px 16px var(--shadow-hover); }
-        .btn-add-modal.egreso-btn { background: var(--color-danger); border-color: var(--color-danger-hover); }
-        .btn-add-modal.egreso-btn:hover { background: var(--color-danger-hover); }
-        .btn-add-modal:active { transform: scale(0.97); }
+        .btn-add-modal:active::before {
+            width: 500px;
+            height: 500px;
+        }
+        .btn-add-modal:active {
+            transform: scale(0.97);
+        }
+        .btn-add-modal.egreso-btn {
+            background: var(--color-danger);
+            border-color: var(--color-danger-hover);
+        }
 
         .btn-cerrar-sesion {
             background: transparent;
@@ -315,86 +539,222 @@
             gap: 6px;
             width: 100%;
             justify-content: center;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .btn-cerrar-sesion:hover {
-            background: var(--color-danger);
-            color: white;
-            border-color: var(--color-danger);
+        .btn-cerrar-sesion:active {
+            transform: scale(0.97);
         }
 
         /* ========== MODALES ========== */
         .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: -webkit-fill-available;
             background: rgba(0, 0, 0, 0.5);
-            display: none; justify-content: center; align-items: center;
-            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1500;
             backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             animation: modalFade 0.3s ease;
             padding: 1rem;
+            padding-top: max(1rem, var(--safe-top));
+            padding-bottom: max(1rem, var(--safe-bottom));
         }
-        .modal-overlay.open { display: flex; }
-        @keyframes modalFade { 0% { opacity: 0; } 100% { opacity: 1; } }
+        .modal-overlay.open {
+            display: flex;
+        }
+        @keyframes modalFade {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
 
         .modal-box {
             background: var(--modal-bg);
             max-width: 480px;
             width: 100%;
-            padding: 1.5rem 1.5rem 1.8rem;
+            padding: 1.2rem 1.2rem 1.5rem;
             border: 1px solid var(--border-color);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
             animation: modalSlide 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             border-radius: var(--radius);
-            max-height: 95vh;
+            max-height: 90vh;
+            max-height: -webkit-fill-available;
             overflow-y: auto;
             color: var(--text-primary);
+            -webkit-overflow-scrolling: touch;
         }
-        @keyframes modalSlide { 0% { opacity: 0; transform: scale(0.95) translateY(-10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes modalSlide {
+            0% { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
 
         .modal-header {
-            display: flex; justify-content: space-between; align-items: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             border-bottom: 2px solid var(--border-light);
-            padding-bottom: 0.7rem;
-            margin-bottom: 1.2rem;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1rem;
         }
-        .modal-header h2 { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); }
+        .modal-header h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
         .modal-close {
-            background: none; border: none; font-size: 1.6rem;
-            color: var(--text-light); cursor: pointer; padding: 0 0.2rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 0 0.2rem;
             transition: var(--transition);
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .modal-close:hover { color: var(--text-primary); transform: rotate(90deg); }
+        .modal-close:active {
+            transform: rotate(90deg);
+        }
 
-        .step-tipo { display: flex; gap: 0.8rem; margin: 0.3rem 0 1.2rem 0; flex-wrap: wrap; }
-        .step-tipo button {
-            flex: 1; padding: 0.8rem 0.3rem;
-            border: 2px solid var(--border-color); background: var(--bg-input);
-            font-size: 0.9rem; font-weight: 500; color: var(--text-primary);
-            cursor: pointer; transition: var(--transition);
-            display: flex; align-items: center; justify-content: center; gap: 8px;
+        /* ========== MODAL REGISTRO (sin paso de continuar) ========== */
+        .registro-tipo-selector {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+        .registro-tipo-selector button {
+            flex: 1;
+            padding: 0.7rem 0.3rem;
+            border: 2px solid var(--border-color);
+            background: var(--bg-input);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
             border-radius: var(--radius-sm);
-            min-width: 80px;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .step-tipo button:hover { background: var(--color-main-light); transform: translateY(-1px); }
-        .step-tipo button.selected { border-color: var(--color-main); background: var(--color-main-light); border-width: 2px; }
-        .step-tipo button.selected.egreso-selected { border-color: var(--color-danger); background: var(--color-danger-light); }
+        .registro-tipo-selector button:active {
+            transform: scale(0.96);
+        }
+        .registro-tipo-selector button.selected {
+            border-color: var(--color-main);
+            background: var(--color-main-light);
+            border-width: 2px;
+        }
+        .registro-tipo-selector button.selected.egreso-selected {
+            border-color: var(--color-danger);
+            background: var(--color-danger-light);
+        }
 
-        .form-registro { display: flex; flex-direction: column; gap: 0.8rem; margin: 0.8rem 0 1.2rem 0; }
-        .form-row { display: flex; flex-direction: column; gap: 3px; }
-        .form-row label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; color: var(--text-secondary); }
-        .form-row input, .form-row select {
-            padding: 0.6rem 0.9rem; border: 1px solid var(--border-color);
-            font-size: 0.9rem; background: var(--bg-input);
-            transition: var(--transition); border-radius: var(--radius-sm);
-            width: 100%; color: var(--text-primary);
+        .form-registro {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .form-row label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .form-row input,
+        .form-row select {
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            background: var(--bg-input);
+            transition: var(--transition);
+            border-radius: var(--radius-sm);
+            width: 100%;
+            color: var(--text-primary);
             -webkit-appearance: none;
             appearance: none;
+            -webkit-touch-callout: none;
         }
-        .form-row input:focus, .form-row select:focus {
-            outline: none; border-color: var(--color-main);
-            background: var(--bg-secondary); box-shadow: 0 0 0 3px var(--color-main-light);
+        .form-row input:focus,
+        .form-row select:focus {
+            outline: none;
+            border-color: var(--color-main);
+            background: var(--bg-secondary);
+            box-shadow: 0 0 0 3px var(--color-main-light);
         }
 
-        /* ========== TABLA DE MOVIMIENTOS (NUEVO ESTILO) ========== */
+        /* ========== MODAL CÓDIGO DE SEGURIDAD (flotante) ========== */
+        .modal-security .modal-box {
+            max-width: 400px;
+        }
+        .security-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .security-form .form-row input {
+            padding: 0.7rem 0.9rem;
+            font-size: 1rem;
+            text-align: center;
+            letter-spacing: 4px;
+        }
+        .security-form .security-message {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+        .security-buttons-row {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.3rem;
+        }
+        .security-buttons-row button {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
+        .security-buttons-row button:active {
+            transform: scale(0.96);
+        }
+        .btn-security-confirm {
+            background: var(--color-main);
+            color: white;
+        }
+        .btn-security-confirm:hover {
+            background: var(--color-main-hover);
+        }
+        .btn-security-cancel {
+            background: var(--bg-nav);
+            color: var(--text-secondary);
+        }
+        .btn-security-cancel:hover {
+            background: var(--border-color);
+        }
+
+        /* ========== TABLA ========== */
         .table-wrapper {
             background: var(--bg-card);
             border-radius: var(--radius);
@@ -404,164 +764,370 @@
             box-shadow: var(--shadow-card);
         }
 
-        .table-wrapper.desktop-table { display: none; }
-        .table-wrapper.mobile-table { display: block; }
+        .table-wrapper.desktop-table {
+            display: none;
+        }
+        .table-wrapper.mobile-table {
+            display: block;
+        }
 
         .table-header {
             display: grid;
             grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.6fr;
             background: var(--bg-nav);
-            padding: 0.6rem 0.8rem;
-            font-size: 0.6rem;
+            padding: 0.5rem 0.6rem;
+            font-size: 0.55rem;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             font-weight: 600;
             color: var(--text-secondary);
             border-bottom: 1px solid var(--border-color);
         }
-        .table-header span { padding: 0 0.2rem; }
+        .table-header span {
+            padding: 0 0.15rem;
+        }
 
         .table-body {
-            max-height: 420px;
+            max-height: 400px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
-        .table-body::-webkit-scrollbar { width: 4px; }
-        .table-body::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        .table-body::-webkit-scrollbar {
+            width: 3px;
+        }
+        .table-body::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
 
         .table-row {
             display: grid;
             grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.6fr;
-            padding: 0.5rem 0.8rem;
+            padding: 0.4rem 0.6rem;
             border-bottom: 1px solid var(--border-light);
             align-items: center;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             transition: var(--transition);
             background: var(--bg-card);
+            min-height: 44px;
         }
-        .table-row:last-child { border-bottom: none; }
-        .table-row:hover { background: var(--color-main-light); }
-        .table-row.ingreso-row { border-left: 3px solid var(--color-positive); }
-        .table-row.egreso-row { border-left: 3px solid var(--color-negative); }
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        .table-row:active {
+            background: var(--color-main-light);
+        }
+        .table-row.ingreso-row {
+            border-left: 3px solid var(--color-positive);
+        }
+        .table-row.egreso-row {
+            border-left: 3px solid var(--color-negative);
+        }
 
-        .table-row .td-concepto { font-weight: 600; color: var(--text-primary); word-break: break-word; }
-        .table-row .td-monto { font-weight: 600; }
-        .table-row .td-monto.ingreso { color: var(--color-positive); }
-        .table-row .td-monto.egreso { color: var(--color-negative); }
-        .table-row .td-categoria .badge { font-size: 0.6rem; padding: 0.15rem 0.5rem; }
-        .table-row .td-pago { font-size: 0.7rem; color: var(--text-secondary); }
-        .table-row .td-tipo .badge { font-size: 0.6rem; padding: 0.15rem 0.5rem; }
-        .table-row .td-accion { text-align: center; }
+        .table-row .td-concepto {
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+        .table-row .td-monto {
+            font-weight: 600;
+        }
+        .table-row .td-monto.ingreso {
+            color: var(--color-positive);
+        }
+        .table-row .td-monto.egreso {
+            color: var(--color-negative);
+        }
+        .table-row .td-categoria .badge {
+            font-size: 0.55rem;
+            padding: 0.1rem 0.4rem;
+        }
+        .table-row .td-pago {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+        .table-row .td-tipo .badge {
+            font-size: 0.55rem;
+            padding: 0.1rem 0.4rem;
+        }
+        .table-row .td-accion {
+            text-align: center;
+        }
 
         .badge {
-            background: var(--bg-nav); padding: 0.15rem 0.6rem;
-            font-size: 0.6rem; font-weight: 600; color: var(--text-secondary);
-            display: inline-block; border: 1px solid var(--border-color);
+            background: var(--bg-nav);
+            padding: 0.1rem 0.5rem;
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: inline-block;
+            border: 1px solid var(--border-color);
             border-radius: 20px;
             transition: var(--transition);
         }
-        .badge.egreso { background: var(--color-danger-light); color: var(--color-danger); border-color: rgba(192, 57, 43, 0.2); }
-        .badge.ingreso { background: var(--color-main-light); color: var(--color-positive); border-color: rgba(26, 122, 62, 0.2); }
+        .badge.egreso {
+            background: var(--color-danger-light);
+            color: var(--color-danger);
+            border-color: rgba(192, 57, 43, 0.2);
+        }
+        .badge.ingreso {
+            background: var(--color-main-light);
+            color: var(--color-positive);
+            border-color: rgba(26, 122, 62, 0.2);
+        }
 
         .delete-btn {
-            background: none; border: none;
-            color: var(--text-light); padding: 0.2rem 0.5rem;
-            font-size: 0.75rem; cursor: pointer;
-            transition: var(--transition); border-radius: var(--radius-sm);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            padding: 0.2rem 0.4rem;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: var(--radius-sm);
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .delete-btn:hover { background: var(--color-danger-light); color: var(--color-danger); }
+        .delete-btn:active {
+            transform: scale(0.9);
+        }
 
         /* ========== TARJETAS MÓVIL ========== */
-        .mobile-card-list { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; }
+        .mobile-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding: 0.4rem;
+        }
         .mobile-card {
-            background: var(--bg-card); border: 1px solid var(--border-color);
-            padding: 0.7rem 0.9rem; border-radius: var(--radius-sm);
-            display: flex; justify-content: space-between; align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.6rem 0.8rem;
+            border-radius: var(--radius-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             transition: var(--transition);
             border-left: 4px solid var(--color-positive);
             box-shadow: var(--shadow-card);
+            min-height: 60px;
         }
-        .mobile-card.egreso-card { border-left-color: var(--color-negative); }
-        .mobile-card:hover { transform: translateX(2px); box-shadow: var(--shadow-hover-card); }
-        .mobile-card .card-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-        .mobile-card .card-concepto { font-weight: 600; color: var(--text-primary); font-size: 0.85rem; word-break: break-word; }
-        .mobile-card .card-monto { font-weight: 600; font-size: 0.9rem; }
-        .mobile-card .card-monto.ingreso { color: var(--color-positive); }
-        .mobile-card .card-monto.egreso { color: var(--color-negative); }
-        .mobile-card .card-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
-        .mobile-card .card-badges .badge { font-size: 0.55rem; padding: 0.1rem 0.4rem; }
+        .mobile-card.egreso-card {
+            border-left-color: var(--color-negative);
+        }
+        .mobile-card:active {
+            transform: scale(0.99);
+        }
+        .mobile-card .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+        .mobile-card .card-concepto {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            word-break: break-word;
+        }
+        .mobile-card .card-monto {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .mobile-card .card-monto.ingreso {
+            color: var(--color-positive);
+        }
+        .mobile-card .card-monto.egreso {
+            color: var(--color-negative);
+        }
+        .mobile-card .card-badges {
+            display: flex;
+            gap: 3px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+        .mobile-card .card-badges .badge {
+            font-size: 0.5rem;
+            padding: 0.08rem 0.35rem;
+        }
         .btn-ver-detalle {
-            background: var(--color-main); color: white; border: none;
-            padding: 0.3rem 0.7rem; font-size: 0.65rem;
-            cursor: pointer; transition: var(--transition);
-            border-radius: var(--radius-sm); font-weight: 500;
+            background: var(--color-main);
+            color: white;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.6rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: var(--radius-sm);
+            font-weight: 500;
             white-space: nowrap;
             flex-shrink: 0;
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .btn-ver-detalle:hover { background: var(--color-main-hover); transform: scale(1.03); }
+        .btn-ver-detalle:active {
+            transform: scale(0.95);
+        }
 
         /* ========== DETALLE ========== */
-        .modal-detalle .modal-box { max-width: 400px; }
-        .detalle-item { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid var(--border-light); font-size: 0.85rem; }
-        .detalle-item:last-child { border-bottom: none; }
-        .detalle-item .label { color: var(--text-secondary); font-weight: 500; }
-        .detalle-item .value { font-weight: 600; color: var(--text-primary); }
-        .detalle-item .value.ingreso { color: var(--color-positive); }
-        .detalle-item .value.egreso { color: var(--color-negative); }
-        .detalle-actions { display: flex; gap: 0.8rem; margin-top: 1rem; justify-content: flex-end; flex-wrap: wrap; }
-        .detalle-actions button { padding: 0.4rem 1.2rem; border: none; font-weight: 500; cursor: pointer; transition: var(--transition); border-radius: var(--radius-sm); font-size: 0.85rem; }
-        .btn-eliminar-detalle { background: var(--color-danger); color: white; }
-        .btn-eliminar-detalle:hover { background: var(--color-danger-hover); }
-        .btn-cerrar-detalle { background: var(--bg-nav); color: var(--text-primary); }
-        .btn-cerrar-detalle:hover { opacity: 0.85; }
+        .modal-detalle .modal-box {
+            max-width: 400px;
+        }
+        .detalle-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.35rem 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.8rem;
+        }
+        .detalle-item:last-child {
+            border-bottom: none;
+        }
+        .detalle-item .label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .detalle-item .value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .detalle-item .value.ingreso {
+            color: var(--color-positive);
+        }
+        .detalle-item .value.egreso {
+            color: var(--color-negative);
+        }
+        .detalle-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.8rem;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+        .detalle-actions button {
+            padding: 0.35rem 1rem;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
+        .detalle-actions button:active {
+            transform: scale(0.95);
+        }
+        .btn-eliminar-detalle {
+            background: var(--color-danger);
+            color: white;
+        }
+        .btn-cerrar-detalle {
+            background: var(--bg-nav);
+            color: var(--text-primary);
+        }
 
         /* ========== PERFIL ========== */
-        .profile-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
         .profile-card {
-            background: var(--bg-card); border: 1px solid var(--border-color);
-            padding: 1rem 1.2rem; border-radius: var(--radius);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius);
             transition: var(--transition);
             box-shadow: var(--shadow-card);
         }
-        .profile-card:hover { box-shadow: var(--shadow-hover-card); }
+        .profile-card:active {
+            transform: scale(0.99);
+        }
         .profile-card h3 {
-            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;
-            color: var(--text-secondary); margin-bottom: 0.8rem;
-            border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;
-            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+            margin-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         .profile-card h3 .btn-edit-profile {
-            background: var(--color-main); color: white; border: none;
-            padding: 0.15rem 0.6rem; font-size: 0.65rem;
-            cursor: pointer; border-radius: var(--radius-sm); font-weight: 500;
+            background: var(--color-main);
+            color: white;
+            border: none;
+            padding: 0.12rem 0.5rem;
+            font-size: 0.6rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
             transition: var(--transition);
+            -webkit-touch-callout: none;
+            user-select: none;
         }
-        .profile-card h3 .btn-edit-profile:hover { background: var(--color-main-hover); }
+        .profile-card h3 .btn-edit-profile:active {
+            transform: scale(0.95);
+        }
         .profile-field {
-            display: flex; justify-content: space-between;
-            padding: 0.3rem 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0;
             border-bottom: 1px solid var(--border-light);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
-        .profile-field:last-child { border-bottom: none; }
-        .profile-field .label { color: var(--text-secondary); font-weight: 500; }
-        .profile-field .value { font-weight: 600; color: var(--text-primary); }
-        .profile-field .value.positive { color: var(--color-positive); }
-        .profile-field .value.negative { color: var(--color-negative); }
+        .profile-field:last-child {
+            border-bottom: none;
+        }
+        .profile-field .label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .profile-field .value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .profile-field .value.positive {
+            color: var(--color-positive);
+        }
+        .profile-field .value.negative {
+            color: var(--color-negative);
+        }
 
-        .profile-actions { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.5rem; }
-        .security-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+        .profile-actions {
+            margin-top: 0.6rem;
+            padding-top: 0.6rem;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .security-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+            margin-top: 0.4rem;
+        }
+        .security-buttons .btn-sm {
+            flex: 1;
+            min-width: 80px;
+        }
 
-        /* ========== DASHBOARD MEJORADO ========== */
+        /* ========== DASHBOARD ========== */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.6rem;
-            margin-bottom: 1rem;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
         }
         .stat-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.8rem 0.8rem;
+            padding: 0.6rem 0.7rem;
             border-radius: var(--radius);
             transition: var(--transition);
             box-shadow: var(--shadow-card);
@@ -571,104 +1137,255 @@
         .stat-card::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; right: 0;
+            top: 0;
+            left: 0;
+            right: 0;
             height: 3px;
             background: var(--color-main);
             transition: height 0.3s ease;
         }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover-card); }
-        .stat-card:hover::before { height: 4px; }
-        .stat-card.egreso-card::before { background: var(--color-danger); }
-        .stat-card .stat-top { display: flex; justify-content: space-between; align-items: flex-start; }
-        .stat-card .stat-icon { font-size: 1.2rem; color: var(--color-main); opacity: 0.6; }
-        .stat-card.egreso-card .stat-icon { color: var(--color-danger); }
-        .stat-card .stat-label { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-secondary); font-weight: 600; }
-        .stat-card .stat-value { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-top: 0.05rem; }
-        .stat-card .stat-value.positive { color: var(--color-positive); }
-        .stat-card .stat-value.negative { color: var(--color-negative); }
-        .stat-card .stat-sub { font-size: 0.55rem; color: var(--text-secondary); margin-top: 1px; }
+        .stat-card:active {
+            transform: scale(0.98);
+        }
+        .stat-card.egreso-card::before {
+            background: var(--color-danger);
+        }
+        .stat-card .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .stat-card .stat-icon {
+            font-size: 1.1rem;
+            color: var(--color-main);
+            opacity: 0.6;
+        }
+        .stat-card.egreso-card .stat-icon {
+            color: var(--color-danger);
+        }
+        .stat-card .stat-label {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .stat-card .stat-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 0.05rem;
+        }
+        .stat-card .stat-value.positive {
+            color: var(--color-positive);
+        }
+        .stat-card .stat-value.negative {
+            color: var(--color-negative);
+        }
+        .stat-card .stat-sub {
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
 
-        .dashboard-grid .stat-card:first-child { grid-column: 1 / -1; }
+        .dashboard-grid .stat-card:first-child {
+            grid-column: 1 / -1;
+        }
 
-        .detail-section { display: grid; grid-template-columns: 1fr; gap: 0.8rem; margin-top: 0.8rem; }
+        .detail-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
+            margin-top: 0.6rem;
+        }
         .detail-box {
-            background: var(--bg-card); border: 1px solid var(--border-color);
-            padding: 0.8rem 1rem; border-radius: var(--radius);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.7rem 0.8rem;
+            border-radius: var(--radius);
             box-shadow: var(--shadow-card);
         }
-        .detail-box h4 { font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; }
-        .detail-item { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid var(--border-light); font-size: 0.8rem; }
-        .detail-item:last-child { border-bottom: none; }
-        .detail-item .label { color: var(--text-secondary); }
-        .detail-item .value { font-weight: 600; color: var(--text-primary); }
-        .progress-bar { width: 100%; height: 4px; background: var(--border-light); margin-top: 0.15rem; border-radius: 4px; overflow: hidden; }
-        .progress-bar .fill { height: 100%; background: var(--color-main); transition: width 0.8s ease; border-radius: 4px; }
-        .progress-bar .fill.egreso-fill { background: var(--color-danger); }
+        .detail-box h4 {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.2rem 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.75rem;
+        }
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        .detail-item .label {
+            color: var(--text-secondary);
+        }
+        .detail-item .value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: var(--border-light);
+            margin-top: 0.1rem;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            background: var(--color-main);
+            transition: width 0.8s ease;
+            border-radius: 4px;
+        }
+        .progress-bar .fill.egreso-fill {
+            background: var(--color-danger);
+        }
 
         .conversion-grid {
-            display: grid; grid-template-columns: 1fr 1fr;
-            gap: 0.6rem; margin-top: 0.3rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.3rem;
         }
         .conversion-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.6rem 0.8rem;
+            padding: 0.5rem 0.6rem;
             border-radius: var(--radius-sm);
             text-align: center;
             box-shadow: var(--shadow-card);
         }
-        .conversion-card .conv-label { font-size: 0.55rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.3px; }
-        .conversion-card .conv-value { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-top: 1px; }
+        .conversion-card .conv-label {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .conversion-card .conv-value {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 1px;
+        }
 
         .info-banner {
-            margin-top: 0.8rem;
+            margin-top: 0.6rem;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            padding: 0.6rem 1rem;
+            padding: 0.5rem 0.8rem;
             color: var(--text-primary);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
             border-radius: var(--radius-sm);
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             box-shadow: var(--shadow-card);
         }
-        .info-banner i { color: var(--color-main); font-size: 1rem; }
+        .info-banner i {
+            color: var(--color-main);
+            font-size: 0.9rem;
+        }
 
         /* ========== LOGIN ========== */
         .login-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: -webkit-fill-available;
             background: rgba(0, 0, 0, 0.6);
-            display: none; justify-content: center; align-items: center;
+            display: none;
+            justify-content: center;
+            align-items: center;
             z-index: 2000;
             backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             padding: 1rem;
+            padding-top: max(1rem, var(--safe-top));
+            padding-bottom: max(1rem, var(--safe-bottom));
         }
-        .login-overlay.open { display: flex; }
+        .login-overlay.open {
+            display: flex;
+        }
         .login-box {
-            background: var(--login-bg); padding: 2rem 1.5rem;
-            max-width: 380px; width: 100%;
+            background: var(--login-bg);
+            padding: 1.8rem 1.2rem;
+            max-width: 380px;
+            width: 100%;
             border: 1px solid var(--border-color);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
             border-radius: var(--radius);
             animation: modalSlide 0.3s ease;
             color: var(--text-primary);
         }
-        .login-box h2 { text-align: center; color: var(--text-primary); margin-bottom: 0.3rem; font-size: 1.3rem; }
-        .login-box p { text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.2rem; }
-        .login-box .form-row { margin-bottom: 0.8rem; }
-        .login-box .form-row input { padding: 0.7rem 0.9rem; background: var(--bg-input); color: var(--text-primary); border-color: var(--border-color); font-size: 0.95rem; }
-        .btn-login { width: 100%; padding: 0.7rem; background: var(--color-main); color: white; border: none; font-weight: 600; font-size: 0.95rem; cursor: pointer; border-radius: var(--radius-sm); transition: var(--transition); }
-        .btn-login:hover { background: var(--color-main-hover); transform: translateY(-1px); box-shadow: 0 4px 16px var(--shadow-hover); }
-        .login-toggle { text-align: center; margin-top: 0.8rem; font-size: 0.8rem; color: var(--text-secondary); }
-        .login-toggle a { color: var(--color-main); cursor: pointer; font-weight: 600; }
-        .login-toggle a:hover { text-decoration: underline; }
+        .login-box h2 {
+            text-align: center;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+            font-size: 1.2rem;
+        }
+        .login-box p {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .login-box .form-row {
+            margin-bottom: 0.6rem;
+        }
+        .login-box .form-row input {
+            padding: 0.6rem 0.8rem;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+            font-size: 0.9rem;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 0.7rem;
+            background: var(--color-main);
+            color: white;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
+        .btn-login:active {
+            transform: scale(0.97);
+        }
+        .login-toggle {
+            text-align: center;
+            margin-top: 0.6rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        .login-toggle a {
+            color: var(--color-main);
+            cursor: pointer;
+            font-weight: 600;
+        }
 
         /* ========== BIENVENIDA ========== */
         .welcome-screen {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             background: var(--bg-welcome);
             display: none;
             justify-content: center;
@@ -677,120 +1394,403 @@
             animation: welcomeFadeIn 0.6s ease;
             flex-direction: column;
             padding: 1.5rem;
+            padding-top: max(1.5rem, var(--safe-top));
+            padding-bottom: max(1.5rem, var(--safe-bottom));
         }
-        .welcome-screen.show { display: flex; }
-        .welcome-screen.hidden { animation: welcomeFadeOut 0.5s ease forwards; }
-        @keyframes welcomeFadeIn { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
-        @keyframes welcomeFadeOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.05); } }
-        .welcome-content { text-align: center; color: var(--welcome-text); max-width: 400px; }
-        .welcome-content .welcome-icon { font-size: 3.5rem; margin-bottom: 1rem; animation: pulse 2s infinite; }
-        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        .welcome-content h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.3rem; letter-spacing: -0.3px; }
-        .welcome-content .welcome-sub { font-size: 1rem; opacity: 0.9; margin-bottom: 0.2rem; }
-        .welcome-content .welcome-user { font-size: 1.4rem; font-weight: 600; margin: 0.3rem 0; }
-        .welcome-content .welcome-time { font-size: 0.85rem; opacity: 0.8; margin-top: 0.3rem; }
-        .welcome-content .welcome-loading { margin-top: 1.5rem; display: flex; justify-content: center; gap: 0.4rem; }
-        .welcome-content .welcome-loading span { width: 10px; height: 10px; background: rgba(255,255,255,0.3); border-radius: 50%; animation: dotPulse 1.4s ease-in-out infinite both; }
+        .welcome-screen.show {
+            display: flex;
+        }
+        .welcome-screen.hidden {
+            animation: welcomeFadeOut 0.5s ease forwards;
+        }
+        @keyframes welcomeFadeIn {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes welcomeFadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.05); }
+        }
+        .welcome-content {
+            text-align: center;
+            color: var(--welcome-text);
+            max-width: 400px;
+        }
+        .welcome-content .welcome-icon {
+            font-size: 3rem;
+            margin-bottom: 0.8rem;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .welcome-content h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            letter-spacing: -0.3px;
+        }
+        .welcome-content .welcome-sub {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.2rem;
+        }
+        .welcome-content .welcome-user {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0.3rem 0;
+        }
+        .welcome-content .welcome-time {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 0.2rem;
+        }
+        .welcome-content .welcome-loading {
+            margin-top: 1.2rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+        .welcome-content .welcome-loading span {
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: dotPulse 1.4s ease-in-out infinite both;
+        }
         .welcome-content .welcome-loading span:nth-child(1) { animation-delay: -0.32s; }
         .welcome-content .welcome-loading span:nth-child(2) { animation-delay: -0.16s; }
         .welcome-content .welcome-loading span:nth-child(3) { animation-delay: 0s; }
-        @keyframes dotPulse { 0%,80%,100% { transform: scale(0.6); opacity: 0.3; } 40% { transform: scale(1); opacity: 1; } }
+        @keyframes dotPulse {
+            0%,
+            80%,
+            100% { transform: scale(0.6); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
 
         /* ========== TOAST ========== */
         .toast-container {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            display: flex; flex-direction: column; gap: 6px;
-            max-width: 400px; width: 92%; z-index: 3000;
+            position: fixed;
+            bottom: 20px;
+            bottom: max(20px, var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 400px;
+            width: 92%;
+            z-index: 3000;
+            pointer-events: none;
         }
         .toast {
-            background: var(--toast-bg); border: 1px solid var(--border-color);
-            padding: 0.7rem 1.2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.10);
-            color: var(--text-primary); font-weight: 500;
-            display: flex; align-items: center; gap: 10px;
-            animation: slideIn 0.3s ease; border-radius: var(--radius-sm);
-            position: relative; overflow: hidden;
-            font-size: 0.85rem;
+            background: var(--toast-bg);
+            border: 1px solid var(--border-color);
+            padding: 0.6rem 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10);
+            color: var(--text-primary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.3s ease;
+            border-radius: var(--radius-sm);
+            position: relative;
+            overflow: hidden;
+            font-size: 0.8rem;
+            pointer-events: auto;
         }
-        .toast::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-        .toast.success::before { background: var(--color-positive); }
-        .toast.warning::before { background: var(--color-danger); }
-        .toast i { font-size: 1.1rem; }
-        .toast i.success { color: var(--color-positive); }
-        .toast i.warning { color: var(--color-danger); }
-        .toast-out { animation: slideOut 0.3s ease-in forwards; }
-        @keyframes slideIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
-        @keyframes slideOut { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(20px); } }
+        .toast::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+        }
+        .toast.success::before {
+            background: var(--color-positive);
+        }
+        .toast.warning::before {
+            background: var(--color-danger);
+        }
+        .toast i {
+            font-size: 1rem;
+        }
+        .toast i.success {
+            color: var(--color-positive);
+        }
+        .toast i.warning {
+            color: var(--color-danger);
+        }
+        .toast-out {
+            animation: slideOut 0.3s ease-in forwards;
+        }
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideOut {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
 
         .capital-row {
             display: flex;
             flex-direction: column;
             gap: 2px;
-            padding: 0.3rem 0;
+            padding: 0.25rem 0;
             border-bottom: 1px solid var(--border-light);
         }
-        .capital-row:last-child { border-bottom: none; }
-        .capital-row .capital-label { font-size: 0.65rem; color: var(--text-secondary); font-weight: 500; }
-        .capital-row .capital-value { font-weight: 600; color: var(--text-primary); font-size: 0.95rem; }
+        .capital-row:last-child {
+            border-bottom: none;
+        }
+        .capital-row .capital-label {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .capital-row .capital-value {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
 
-        .btn-central-wrapper { display: flex; justify-content: center; align-items: center; min-height: 160px; padding: 0.5rem; }
+        .btn-central-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 140px;
+            padding: 0.5rem;
+        }
 
         /* ========== RESPONSIVE ========== */
         @media (min-width: 600px) {
-            body { padding: 1rem; }
-            .app-container { padding: 1.5rem 1.8rem 2rem; }
-            .header { flex-direction: row; align-items: center; flex-wrap: wrap; }
-            .header-top { flex: 1; }
-            .nav-tabs button { padding: 0.5rem 1rem; font-size: 0.8rem; }
-            .dashboard-grid { grid-template-columns: repeat(4, 1fr); }
-            .dashboard-grid .stat-card:first-child { grid-column: span 1; }
-            .detail-section { grid-template-columns: 1fr 1fr; }
-            .profile-grid { grid-template-columns: 1fr 1fr; }
-            .table-wrapper.desktop-table { display: block; }
-            .table-wrapper.mobile-table { display: none; }
-            .btn-registro-principal { padding: 1.4rem 3rem; font-size: 1.2rem; max-width: 400px; }
-            .modal-box { padding: 2rem 2.2rem; }
-            .login-box { padding: 2.5rem 2.8rem; }
-            .welcome-content .welcome-icon { font-size: 4.5rem; }
-            .welcome-content h1 { font-size: 2.5rem; }
-            .btn-primary, .btn-danger, .btn-secondary { width: auto; }
-            .btn-cerrar-sesion { width: auto; }
-            .security-buttons .btn-sm { width: auto; }
+            body {
+                padding: 1rem;
+                padding-top: max(1rem, var(--safe-top));
+                padding-bottom: max(1rem, var(--safe-bottom));
+            }
+            .app-container {
+                padding: 1.2rem 1.5rem 1.8rem;
+            }
+            .header {
+                padding-bottom: 0.8rem;
+                margin-bottom: 0.8rem;
+            }
+            .hamburger-btn {
+                display: none;
+            }
+            .menu-overlay {
+                display: none !important;
+            }
+            .menu-sidebar {
+                display: none !important;
+            }
+
+            .desktop-nav {
+                display: flex !important;
+                gap: 0.3rem;
+                background: var(--bg-nav);
+                padding: 0.2rem;
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                flex-wrap: nowrap;
+            }
+            .desktop-nav button {
+                background: transparent;
+                border: none;
+                padding: 0.4rem 0.9rem;
+                font-weight: 500;
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+                cursor: pointer;
+                transition: var(--transition);
+                border-radius: 6px;
+                white-space: nowrap;
+                flex-shrink: 0;
+                -webkit-touch-callout: none;
+                user-select: none;
+            }
+            .desktop-nav button i {
+                margin-right: 4px;
+            }
+            .desktop-nav button.active {
+                background: var(--bg-secondary);
+                border: 1px solid var(--border-color);
+                font-weight: 600;
+                color: var(--color-main);
+                box-shadow: var(--shadow-card);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .dashboard-grid .stat-card:first-child {
+                grid-column: span 1;
+            }
+            .detail-section {
+                grid-template-columns: 1fr 1fr;
+            }
+            .profile-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .table-wrapper.desktop-table {
+                display: block;
+            }
+            .table-wrapper.mobile-table {
+                display: none;
+            }
+            .btn-registro-principal {
+                padding: 1.2rem 2.5rem;
+                font-size: 1.1rem;
+                max-width: 400px;
+            }
+            .modal-box {
+                padding: 1.8rem 2rem;
+            }
+            .login-box {
+                padding: 2rem 2.5rem;
+            }
+            .welcome-content .welcome-icon {
+                font-size: 4rem;
+            }
+            .welcome-content h1 {
+                font-size: 2.2rem;
+            }
+            .btn-primary,
+            .btn-danger,
+            .btn-secondary {
+                width: auto;
+            }
+            .btn-cerrar-sesion {
+                width: auto;
+            }
+            .security-buttons .btn-sm {
+                width: auto;
+            }
         }
 
         @media (max-width: 599px) {
-            .header { flex-direction: column; align-items: stretch; }
-            .logo h1 { font-size: 1rem; }
-            .logo i { font-size: 1.3rem; }
-            .nav-tabs button { padding: 0.3rem 0.5rem; font-size: 0.6rem; }
-            .nav-tabs button i { margin-right: 2px; }
-            .stat-card .stat-value { font-size: 0.95rem; }
-            .stat-card { padding: 0.6rem 0.7rem; }
-            .conversion-card .conv-value { font-size: 0.85rem; }
-            .modal-box { padding: 1rem 1rem 1.2rem; }
-            .login-box { padding: 1.5rem 1.2rem; }
-            .welcome-content h1 { font-size: 1.5rem; }
-            .welcome-content .welcome-user { font-size: 1.2rem; }
-            .welcome-content .welcome-icon { font-size: 2.8rem; }
-            .toast-container { max-width: 95%; bottom: 12px; }
-            .table-wrapper.desktop-table { display: none; }
-            .table-wrapper.mobile-table { display: block; }
-            .dashboard-grid { grid-template-columns: 1fr 1fr; }
-            .dashboard-grid .stat-card:first-child { grid-column: 1 / -1; }
-            .profile-grid { grid-template-columns: 1fr; }
-            .detail-section { grid-template-columns: 1fr; }
-            .security-buttons { flex-direction: column; }
-            .security-buttons .btn-sm { width: 100%; }
+            .app-container {
+                padding: 0.5rem 0.5rem 0.8rem;
+            }
+            .header {
+                padding-bottom: 0.4rem;
+                margin-bottom: 0.4rem;
+            }
+            .desktop-nav {
+                display: none !important;
+            }
+            .logo h1 {
+                font-size: 0.95rem;
+            }
+            .logo i {
+                font-size: 1.2rem;
+            }
+            .hamburger-btn {
+                padding: 0.35rem 0.6rem;
+            }
+            .hamburger-btn span {
+                width: 18px;
+                height: 2px;
+            }
+            .stat-card .stat-value {
+                font-size: 0.85rem;
+            }
+            .stat-card {
+                padding: 0.5rem 0.6rem;
+            }
+            .conversion-card .conv-value {
+                font-size: 0.8rem;
+            }
+            .modal-box {
+                padding: 0.8rem 0.8rem 1rem;
+            }
+            .login-box {
+                padding: 1.2rem 1rem;
+            }
+            .welcome-content h1 {
+                font-size: 1.3rem;
+            }
+            .welcome-content .welcome-user {
+                font-size: 1rem;
+            }
+            .welcome-content .welcome-icon {
+                font-size: 2.5rem;
+            }
+            .toast-container {
+                max-width: 95%;
+                bottom: 12px;
+                bottom: max(12px, var(--safe-bottom));
+            }
+            .table-wrapper.desktop-table {
+                display: none;
+            }
+            .table-wrapper.mobile-table {
+                display: block;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .dashboard-grid .stat-card:first-child {
+                grid-column: 1 / -1;
+            }
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            .detail-section {
+                grid-template-columns: 1fr;
+            }
+            .security-buttons {
+                flex-direction: column;
+            }
+            .security-buttons .btn-sm {
+                width: 100%;
+            }
+            .btn-registro-principal {
+                padding: 0.8rem 1.2rem;
+                font-size: 0.9rem;
+                max-width: 100%;
+            }
         }
 
         @media (min-width: 600px) {
-            .table-wrapper.mobile-table { display: none; }
+            .table-wrapper.mobile-table {
+                display: none;
+            }
         }
 
-        /* ========== SCROLLBAR PERSONALIZADA ========== */
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: var(--bg-primary); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
+        @supports (padding: max(0px)) {
+            .app-container {
+                padding-left: max(0.8rem, var(--safe-left));
+                padding-right: max(0.8rem, var(--safe-right));
+            }
+            .menu-sidebar {
+                padding-left: max(0.8rem, var(--safe-left));
+                padding-right: max(0.8rem, var(--safe-right));
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-light);
+        }
     </style>
 </head>
 <body>
@@ -798,38 +1798,66 @@
 <div class="app-container" id="appContainer">
 
     <div class="header">
-        <div class="header-top">
-            <div class="logo">
-                <i class="fas fa-chart-line"></i>
-                <h1>FinControl <span>· pro</span></h1>
-            </div>
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <h1>FinControl <span>· pro</span></h1>
         </div>
-        <div class="nav-tabs" id="navTabs">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menú">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+
+    <div class="desktop-nav" id="desktopNav">
+        <button class="active" data-section="sectionHome"><i class="fas fa-home"></i> Inicio</button>
+        <button data-section="sectionList"><i class="fas fa-list-ul"></i> Movimientos</button>
+        <button data-section="sectionDashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
+        <button data-section="sectionProfile"><i class="fas fa-user"></i> Perfil</button>
+    </div>
+
+    <!-- MENÚ LATERAL -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <div class="menu-sidebar" id="menuSidebar">
+        <div class="menu-header">
+            <div class="menu-logo">
+                <i class="fas fa-chart-line"></i>
+                <h2>FinControl</h2>
+            </div>
+            <button class="menu-close" id="menuCloseBtn">&times;</button>
+        </div>
+        <div class="menu-items" id="menuItems">
             <button class="active" data-section="sectionHome"><i class="fas fa-home"></i> Inicio</button>
             <button data-section="sectionList"><i class="fas fa-list-ul"></i> Movimientos</button>
             <button data-section="sectionDashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
             <button data-section="sectionProfile"><i class="fas fa-user"></i> Perfil</button>
         </div>
+        <div class="menu-footer">
+            <div class="menu-user">
+                <i class="fas fa-user-circle"></i>
+                <span id="menuUserName">Usuario</span>
+            </div>
+        </div>
     </div>
 
+    <!-- ========== SECCIONES ========== -->
     <section id="sectionHome" class="section active">
         <div class="btn-central-wrapper">
             <button class="btn-registro-principal" id="btnAbrirModal">
                 <i class="fas fa-plus-circle"></i> Ingresar registro
             </button>
         </div>
-        <div style="margin-top:0.8rem; text-align:center; color:var(--text-secondary); font-size:0.75rem; border-top:1px solid var(--border-light); padding-top:0.8rem;">
+        <div style="margin-top:0.6rem; text-align:center; color:var(--text-secondary); font-size:0.7rem; border-top:1px solid var(--border-light); padding-top:0.6rem;">
             <i class="fas fa-info-circle"></i> Haga clic para registrar un ingreso o egreso
         </div>
     </section>
 
     <section id="sectionList" class="section">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.3rem;">
-            <h3 style="font-weight:600; color:var(--text-primary); font-size:0.9rem;"><i class="fas fa-list-ul" style="color:var(--color-main);"></i> Historial de movimientos</h3>
-            <span style="font-size:0.7rem; color:var(--text-secondary); background:var(--bg-nav); padding:0.2rem 0.8rem; border-radius:20px;">Total: <span id="totalRegistros">0</span></span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem; flex-wrap:wrap; gap:0.3rem;">
+            <h3 style="font-weight:600; color:var(--text-primary); font-size:0.85rem;"><i class="fas fa-list-ul" style="color:var(--color-main);"></i> Historial</h3>
+            <span style="font-size:0.65rem; color:var(--text-secondary); background:var(--bg-nav); padding:0.15rem 0.7rem; border-radius:20px;">Total: <span id="totalRegistros">0</span></span>
         </div>
 
-        <!-- TABLA ESCRITORIO MEJORADA -->
         <div class="table-wrapper desktop-table">
             <div class="table-header">
                 <span>Concepto</span>
@@ -840,18 +1868,17 @@
                 <span style="text-align:center;">Eliminar</span>
             </div>
             <div class="table-body" id="tableBodyDesktop">
-                <div style="text-align:center; padding:2rem; color:var(--text-secondary); font-size:0.8rem;">
-                    <i class="fas fa-file-alt" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
+                <div style="text-align:center; padding:1.5rem; color:var(--text-secondary); font-size:0.75rem;">
+                    <i class="fas fa-file-alt" style="font-size:1.2rem; display:block; margin-bottom:0.3rem;"></i>
                     No hay registros
                 </div>
             </div>
         </div>
 
-        <!-- TABLA MÓVIL -->
         <div class="table-wrapper mobile-table">
             <div class="mobile-card-list" id="mobileCardList">
-                <div style="text-align:center; padding:1.5rem; color:var(--text-secondary); font-size:0.8rem;">
-                    <i class="fas fa-file-alt" style="font-size:1.2rem; display:block; margin-bottom:0.3rem;"></i>
+                <div style="text-align:center; padding:1.2rem; color:var(--text-secondary); font-size:0.75rem;">
+                    <i class="fas fa-file-alt" style="font-size:1rem; display:block; margin-bottom:0.2rem;"></i>
                     No hay registros
                 </div>
             </div>
@@ -861,15 +1888,15 @@
     <section id="sectionDashboard" class="section">
         <div class="dashboard-grid" id="dashboardGrid"></div>
 
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); padding:0.8rem 1rem; border-radius:var(--radius); margin-bottom:1rem; box-shadow:var(--shadow-card);">
-            <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:0.3rem; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px;">
-                <i class="fas fa-exchange-alt" style="color:var(--color-main);"></i> Conversión de monedas
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); padding:0.6rem 0.8rem; border-radius:var(--radius); margin-bottom:0.8rem; box-shadow:var(--shadow-card);">
+            <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:0.2rem; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.3px;">
+                <i class="fas fa-exchange-alt" style="color:var(--color-main);"></i> Conversión
             </h4>
             <div class="conversion-grid" id="conversionGrid">
                 <div class="conversion-card"><div class="conv-label" id="convLabel1">Moneda 1</div><div class="conv-value" id="convVal1">0.00</div></div>
                 <div class="conversion-card"><div class="conv-label" id="convLabel2">Moneda 2</div><div class="conv-value" id="convVal2">0.00</div></div>
             </div>
-            <div style="font-size:0.6rem; color:var(--text-secondary); margin-top:0.3rem; text-align:center;">
+            <div style="font-size:0.55rem; color:var(--text-secondary); margin-top:0.2rem; text-align:center;">
                 <i class="fas fa-info-circle"></i> Balance total en ambas monedas
             </div>
         </div>
@@ -880,7 +1907,7 @@
         </div>
         <div class="info-banner">
             <i class="fas fa-info-circle"></i>
-            <span>Balance = Capital + Ingresos - Egresos | 1 USD = <span id="tasaDisplay">36.62</span> NIO</span>
+            <span>Balance = Capital (Banco + Efectivo) + Ingresos - Egresos | 1 USD = <span id="tasaDisplay">36.62</span> NIO</span>
         </div>
     </section>
 
@@ -894,10 +1921,16 @@
                     <div class="profile-field"><span class="label">Nombre</span><span class="value" id="viewNombre">—</span></div>
                     <div class="profile-field"><span class="label">Edad</span><span class="value" id="viewEdad">—</span></div>
                     <div class="profile-field"><span class="label">Correo</span><span class="value" id="viewEmail">—</span></div>
-                    <div class="capital-row">
-                        <span class="capital-label">Capital inicial</span>
-                        <span class="capital-value" id="viewCapital">0.00</span>
-                    </div>
+                </div>
+            </div>
+            <div class="profile-card">
+                <h3><i class="fas fa-coins"></i> Capital
+                    <button class="btn-edit-profile" id="btnEditCapital"><i class="fas fa-pen"></i> Editar</button>
+                </h3>
+                <div id="capitalInfo">
+                    <div class="profile-field"><span class="label">💰 Banco</span><span class="value positive" id="viewCapitalBanco">0.00</span></div>
+                    <div class="profile-field"><span class="label">💵 Efectivo</span><span class="value positive" id="viewCapitalEfectivo">0.00</span></div>
+                    <div class="profile-field"><span class="label">📊 Total capital</span><span class="value positive" id="viewCapitalTotal">0.00</span></div>
                 </div>
             </div>
             <div class="profile-card">
@@ -913,7 +1946,7 @@
             </div>
         </div>
 
-        <div class="profile-card" style="margin-top:0.8rem;">
+        <div class="profile-card" style="margin-top:0.6rem;">
             <h3><i class="fas fa-shield-alt"></i> Seguridad</h3>
             <div id="securityInfo">
                 <div class="profile-field"><span class="label">Código de seguridad</span><span class="value" id="viewSecurity">No configurado</span></div>
@@ -930,7 +1963,7 @@
     </section>
 </div>
 
-<!-- BIENVENIDA -->
+<!-- ========== BIENVENIDA ========== -->
 <div class="welcome-screen" id="welcomeScreen">
     <div class="welcome-content">
         <div class="welcome-icon"><i class="fas fa-seedling"></i></div>
@@ -942,51 +1975,76 @@
     </div>
 </div>
 
-<!-- MODALES -->
+<!-- ========== MODAL REGISTRO (sin paso de continuar) ========== -->
 <div class="modal-overlay" id="modalOverlay">
     <div class="modal-box">
-        <div class="modal-header"><h2 id="modalTitle">Nuevo registro</h2><button class="modal-close" id="modalCloseBtn">&times;</button></div>
-        <div id="stepTipo">
-            <p style="color:var(--text-secondary); margin-bottom:0.3rem; font-weight:500; font-size:0.85rem;">Seleccione el tipo</p>
-            <div class="step-tipo">
-                <button id="tipoIngreso" data-tipo="ingreso"><i class="fas fa-arrow-up"></i> Ingreso</button>
-                <button id="tipoEgreso" data-tipo="egreso"><i class="fas fa-arrow-down"></i> Egreso</button>
-            </div>
-            <div style="display:flex; justify-content:flex-end; margin-top:0.5rem;">
-                <button id="btnContinuar" class="btn-primary btn-sm" style="width:auto; padding:0.4rem 1.8rem;">Continuar</button>
-            </div>
+        <div class="modal-header">
+            <h2 id="modalTitle">Nuevo registro</h2>
+            <button class="modal-close" id="modalCloseBtn">&times;</button>
         </div>
-        <div id="stepForm" style="display:none;">
-            <form id="formModal">
-                <div class="form-registro">
-                    <div class="form-row"><label>Concepto</label><input type="text" id="modalConcepto" placeholder="Ej. Almuerzo" required></div>
-                    <div class="form-row"><label>Monto (en moneda de registro)</label><input type="number" id="modalMonto" placeholder="0.00" step="0.01" min="0.01" required></div>
-                    <div class="form-row"><label>Categoría</label>
-                        <select id="modalCategoria">
-                            <option value="Comida">🍔 Comida</option><option value="Transporte">🚗 Transporte</option>
-                            <option value="Ahorro">🏦 Ahorro</option><option value="Entretenimiento">🎬 Entretenimiento</option>
-                            <option value="Salud">💊 Salud</option><option value="Otros">📦 Otros</option>
-                        </select>
-                    </div>
-                    <div class="form-row"><label>Tipo de pago</label>
-                        <select id="modalPago">
-                            <option value="Efectivo">💵 Efectivo</option><option value="Tarjeta">💳 Tarjeta</option>
-                        </select>
-                    </div>
+        <div class="registro-tipo-selector" id="registroTipoSelector">
+            <button id="tipoIngreso" data-tipo="ingreso"><i class="fas fa-arrow-up"></i> Ingreso</button>
+            <button id="tipoEgreso" data-tipo="egreso"><i class="fas fa-arrow-down"></i> Egreso</button>
+        </div>
+        <form id="formModal">
+            <div class="form-registro">
+                <div class="form-row">
+                    <label>Concepto</label>
+                    <input type="text" id="modalConcepto" placeholder="Ej. Almuerzo" required>
                 </div>
-                <button type="submit" class="btn-add-modal" id="btnAddModal"><i class="fas fa-save"></i> Añadir</button>
-            </form>
-            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-light); border-top:1px solid var(--border-light); padding-top:0.6rem; margin-top:0.2rem;">
-                <span>Paso 2 de 2</span>
-                <button id="btnVolverPaso1" style="background:none; border:none; color:var(--color-main); cursor:pointer; font-weight:500; font-size:0.8rem;">← Volver</button>
+                <div class="form-row">
+                    <label>Monto (en moneda de registro)</label>
+                    <input type="number" id="modalMonto" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-row">
+                    <label>Categoría</label>
+                    <select id="modalCategoria">
+                        <option value="Comida">🍔 Comida</option>
+                        <option value="Transporte">🚗 Transporte</option>
+                        <option value="Ahorro">🏦 Ahorro</option>
+                        <option value="Entretenimiento">🎬 Entretenimiento</option>
+                        <option value="Salud">💊 Salud</option>
+                        <option value="Otros">📦 Otros</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Tipo de pago</label>
+                    <select id="modalPago">
+                        <option value="Efectivo">💵 Efectivo</option>
+                        <option value="Tarjeta">💳 Tarjeta</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn-add-modal" id="btnAddModal"><i class="fas fa-save"></i> Añadir</button>
+        </form>
+    </div>
+</div>
+
+<!-- ========== MODAL CÓDIGO DE SEGURIDAD (flotante) ========== -->
+<div class="modal-overlay modal-security" id="modalSecurityOverlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2><i class="fas fa-lock"></i> Verificación de seguridad</h2>
+            <button class="modal-close" id="modalSecurityCloseBtn">&times;</button>
+        </div>
+        <div class="security-form">
+            <div class="security-message" id="securityMessage">Ingrese el código de seguridad para continuar</div>
+            <div class="form-row">
+                <label>Código de seguridad</label>
+                <input type="password" id="securityInput" placeholder="••••" maxlength="20" autocomplete="off">
+            </div>
+            <div class="security-buttons-row">
+                <button class="btn-security-cancel" id="securityCancelBtn">Cancelar</button>
+                <button class="btn-security-confirm" id="securityConfirmBtn">Verificar</button>
             </div>
         </div>
     </div>
 </div>
 
+<!-- ========== MODAL DETALLE ========== -->
 <div class="modal-overlay modal-detalle" id="modalDetalleOverlay">
     <div class="modal-box">
-        <div class="modal-header"><h2 id="detalleTitle">Detalle del movimiento</h2><button class="modal-close" id="detalleCloseBtn">&times;</button></div>
+        <div class="modal-header"><h2 id="detalleTitle">Detalle</h2><button class="modal-close" id="detalleCloseBtn">&times;</button></div>
         <div id="detalleContent"></div>
         <div class="detalle-actions">
             <button class="btn-cerrar-detalle" id="detalleCerrarBtn">Cerrar</button>
@@ -995,19 +2053,34 @@
     </div>
 </div>
 
+<!-- ========== MODALES EDICIÓN ========== -->
 <div class="modal-overlay modal-edit" id="modalEditPersonal">
     <div class="modal-box">
-        <div class="modal-header"><h2><i class="fas fa-user-edit"></i> Editar datos personales</h2><button class="modal-close" id="closeEditPersonal">&times;</button></div>
+        <div class="modal-header"><h2><i class="fas fa-user-edit"></i> Editar datos</h2><button class="modal-close" id="closeEditPersonal">&times;</button></div>
         <form id="formEditPersonal">
             <div class="form-registro">
                 <div class="form-row"><label>Nombre completo</label><input type="text" id="editNombre" placeholder="Tu nombre"></div>
                 <div class="form-row"><label>Edad</label><input type="number" id="editEdad" placeholder="0" min="0"></div>
                 <div class="form-row"><label>Correo electrónico</label><input type="email" id="editEmail" placeholder="tu@email.com"></div>
-                <div class="form-row"><label>Capital inicial (en moneda de registro)</label>
-                    <input type="number" id="editCapital" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay modal-edit" id="modalEditCapital">
+    <div class="modal-box">
+        <div class="modal-header"><h2><i class="fas fa-coins"></i> Editar capital</h2><button class="modal-close" id="closeEditCapital">&times;</button></div>
+        <form id="formEditCapital">
+            <div class="form-registro">
+                <div class="form-row"><label>💰 Capital en Banco</label>
+                    <input type="number" id="editCapitalBanco" placeholder="0.00" step="0.01" min="0">
+                </div>
+                <div class="form-row"><label>💵 Capital en Efectivo</label>
+                    <input type="number" id="editCapitalEfectivo" placeholder="0.00" step="0.01" min="0">
                 </div>
             </div>
-            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar cambios</button>
+            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar</button>
         </form>
     </div>
 </div>
@@ -1039,26 +2112,26 @@
                     </select>
                 </div>
             </div>
-            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar configuración</button>
+            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar</button>
         </form>
     </div>
 </div>
 
 <div class="modal-overlay modal-edit" id="modalSetSecurity">
     <div class="modal-box">
-        <div class="modal-header"><h2><i class="fas fa-key"></i> Configurar código de seguridad</h2><button class="modal-close" id="closeSetSecurity">&times;</button></div>
+        <div class="modal-header"><h2><i class="fas fa-key"></i> Configurar código</h2><button class="modal-close" id="closeSetSecurity">&times;</button></div>
         <form id="formSetSecurity">
             <div class="form-registro">
                 <div class="form-row"><label>Código actual</label><input type="password" id="editCurrentPass" placeholder="Ingrese su código actual"></div>
                 <div class="form-row"><label>Nuevo código (mín 4 caracteres)</label><input type="password" id="editSecurityPass" placeholder="Ingrese su nuevo código" minlength="4" required></div>
                 <div class="form-row"><label>Confirmar nuevo código</label><input type="password" id="editSecurityPassConfirm" placeholder="Confirme su nuevo código" minlength="4" required></div>
             </div>
-            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Cambiar código</button>
+            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Cambiar</button>
         </form>
     </div>
 </div>
 
-<!-- LOGIN -->
+<!-- ========== LOGIN ========== -->
 <div class="login-overlay" id="loginOverlay">
     <div class="login-box">
         <h2 id="loginTitle"><i class="fas fa-lock" style="color:var(--color-main);"></i> Iniciar sesión</h2>
@@ -1074,7 +2147,7 @@
     </div>
 </div>
 
-<!-- TOASTS -->
+<!-- ========== TOASTS ========== -->
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
@@ -1099,28 +2172,36 @@
             isLoggedIn: false,
             isRegisterMode: false,
             selectedTipo: null,
-            currentDetalleIndex: -1
+            currentDetalleIndex: -1,
+            securityCallback: null,
+            securityAction: ''
         };
 
         const defaultPerfil = {
-            nombre: '', edad: '', email: '', capital: 0,
+            nombre: '', edad: '', email: '',
+            capitalBanco: 0,
+            capitalEfectivo: 0,
             monedaReg: 'NIO',
             monedaView: 'USD',
             tasa: 36.62,
             mostrarConversion: 'si'
         };
 
+        function getTotalCapital(perfil) {
+            return (perfil?.capitalBanco || 0) + (perfil?.capitalEfectivo || 0);
+        }
+
         // ========================================================================
         // 3. DOM REFS
         // ========================================================================
         const $ = id => document.getElementById(id);
-        const navTabs = document.querySelectorAll('[data-section]');
-        const sections = {
-            home: $('sectionHome'),
-            list: $('sectionList'),
-            dashboard: $('sectionDashboard'),
-            profile: $('sectionProfile')
-        };
+        const hamburgerBtn = $('hamburgerBtn');
+        const menuOverlay = $('menuOverlay');
+        const menuSidebar = $('menuSidebar');
+        const menuCloseBtn = $('menuCloseBtn');
+        const menuItems = $('menuItems');
+        const desktopNav = $('desktopNav');
+        const menuUserName = $('menuUserName');
 
         const loginOverlay = $('loginOverlay');
         const loginUser = $('loginUser');
@@ -1152,7 +2233,9 @@
         const viewNombre = $('viewNombre');
         const viewEdad = $('viewEdad');
         const viewEmail = $('viewEmail');
-        const viewCapital = $('viewCapital');
+        const viewCapitalBanco = $('viewCapitalBanco');
+        const viewCapitalEfectivo = $('viewCapitalEfectivo');
+        const viewCapitalTotal = $('viewCapitalTotal');
         const viewMonedaReg = $('viewMonedaReg');
         const viewMonedaView = $('viewMonedaView');
         const viewTasa = $('viewTasa');
@@ -1162,11 +2245,7 @@
         const modalOverlay = $('modalOverlay');
         const modalCloseBtn = $('modalCloseBtn');
         const btnAbrirModal = $('btnAbrirModal');
-        const stepTipo = $('stepTipo');
-        const stepForm = $('stepForm');
-        const modalTitle = $('modalTitle');
-        const btnContinuar = $('btnContinuar');
-        const btnVolverPaso1 = $('btnVolverPaso1');
+        const registroTipoSelector = $('registroTipoSelector');
         const tipoIngreso = $('tipoIngreso');
         const tipoEgreso = $('tipoEgreso');
         const formModal = $('formModal');
@@ -1175,6 +2254,14 @@
         const modalCategoria = $('modalCategoria');
         const modalPago = $('modalPago');
         const btnAddModal = $('btnAddModal');
+        const modalTitle = $('modalTitle');
+
+        const modalSecurityOverlay = $('modalSecurityOverlay');
+        const modalSecurityCloseBtn = $('modalSecurityCloseBtn');
+        const securityInput = $('securityInput');
+        const securityConfirmBtn = $('securityConfirmBtn');
+        const securityCancelBtn = $('securityCancelBtn');
+        const securityMessage = $('securityMessage');
 
         const modalDetalleOverlay = $('modalDetalleOverlay');
         const detalleCloseBtn = $('detalleCloseBtn');
@@ -1189,7 +2276,12 @@
         const editNombre = $('editNombre');
         const editEdad = $('editEdad');
         const editEmail = $('editEmail');
-        const editCapital = $('editCapital');
+
+        const modalEditCapital = $('modalEditCapital');
+        const closeEditCapital = $('closeEditCapital');
+        const formEditCapital = $('formEditCapital');
+        const editCapitalBanco = $('editCapitalBanco');
+        const editCapitalEfectivo = $('editCapitalEfectivo');
 
         const modalEditCurrency = $('modalEditCurrency');
         const closeEditCurrency = $('closeEditCurrency');
@@ -1209,7 +2301,133 @@
         const btnLogout = $('btnLogout');
 
         // ========================================================================
-        // 4. TOAST
+        // 4. MENÚ HAMBURGUESA
+        // ========================================================================
+        function toggleMenu(open) {
+            const isOpen = open !== undefined ? open : !menuSidebar.classList.contains('open');
+            if (isOpen) {
+                menuSidebar.classList.add('open');
+                menuOverlay.classList.add('open');
+                hamburgerBtn.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            } else {
+                menuSidebar.classList.remove('open');
+                menuOverlay.classList.remove('open');
+                hamburgerBtn.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        hamburgerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMenu();
+        });
+
+        menuOverlay.addEventListener('click', () => toggleMenu(false));
+        menuCloseBtn.addEventListener('click', () => toggleMenu(false));
+
+        menuItems.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (window.innerWidth < 600) toggleMenu(false);
+            });
+        });
+
+        // ========================================================================
+        // 5. NAVEGACIÓN
+        // ========================================================================
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const target = $(sectionId);
+            if (target) target.classList.add('active');
+
+            desktopNav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            const desktopBtn = desktopNav.querySelector(`[data-section="${sectionId}"]`);
+            if (desktopBtn) desktopBtn.classList.add('active');
+
+            menuItems.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            const menuBtn = menuItems.querySelector(`[data-section="${sectionId}"]`);
+            if (menuBtn) menuBtn.classList.add('active');
+
+            if (sectionId === 'sectionProfile') verificarAccesoPerfil();
+            if (sectionId === 'sectionDashboard') renderDashboard();
+        }
+
+        desktopNav.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
+                navigateTo(this.dataset.section);
+            });
+        });
+
+        menuItems.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
+                navigateTo(this.dataset.section);
+            });
+        });
+
+        // ========================================================================
+        // 6. MODAL DE SEGURIDAD (flotante)
+        // ========================================================================
+        function showSecurityModal(action, callback) {
+            state.securityAction = action;
+            state.securityCallback = callback;
+            securityMessage.textContent = `Ingrese el código de seguridad para ${action}`;
+            securityInput.value = '';
+            securityInput.focus();
+            modalSecurityOverlay.classList.add('open');
+        }
+
+        function closeSecurityModal() {
+            modalSecurityOverlay.classList.remove('open');
+            state.securityCallback = null;
+            state.securityAction = '';
+        }
+
+        modalSecurityCloseBtn.addEventListener('click', closeSecurityModal);
+        modalSecurityOverlay.addEventListener('click', function(e) {
+            if (e.target === this) closeSecurityModal();
+        });
+
+        securityConfirmBtn.addEventListener('click', function() {
+            const pass = securityInput.value.trim();
+            const security = getSecurity();
+            if (!security) {
+                showToast('No hay código de seguridad configurado', 'fa-exclamation-triangle', 'warning');
+                closeSecurityModal();
+                return;
+            }
+            if (pass === security || pass === 'COD-2004') {
+                closeSecurityModal();
+                if (state.securityCallback) {
+                    state.securityCallback();
+                    state.securityCallback = null;
+                }
+            } else {
+                showToast('Código incorrecto', 'fa-exclamation-triangle', 'warning');
+                securityInput.value = '';
+                securityInput.focus();
+            }
+        });
+
+        securityCancelBtn.addEventListener('click', closeSecurityModal);
+
+        securityInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') securityConfirmBtn.click();
+            if (e.key === 'Escape') closeSecurityModal();
+        });
+
+        function verifyPassword(action, callback) {
+            const security = getSecurity();
+            if (!security) {
+                showToast('No hay código de seguridad configurado', 'fa-exclamation-triangle', 'warning');
+                return;
+            }
+            showSecurityModal(action, callback);
+        }
+
+        // ========================================================================
+        // 7. TOAST
         // ========================================================================
         function showToast(message, icon = 'fa-check-circle', type = 'success') {
             const container = $('toastContainer');
@@ -1224,46 +2442,7 @@
         }
 
         // ========================================================================
-        // 5. NAVEGACIÓN
-        // ========================================================================
-        navTabs.forEach(tab => {
-            tab.addEventListener('click', function() {
-                if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
-                const sectionId = this.dataset.section;
-                navTabs.forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-                Object.values(sections).forEach(s => s.classList.remove('active'));
-                const target = $(sectionId);
-                if (target) target.classList.add('active');
-                if (sectionId === 'sectionProfile') verificarAccesoPerfil();
-                if (sectionId === 'sectionDashboard') renderDashboard();
-            });
-        });
-
-        function verificarAccesoPerfil() {
-            const userData = state.users[state.currentUser];
-            if (!userData) return true;
-            const security = userData.security || '';
-            if (!security) return true;
-            const pass = prompt('Ingrese el código de seguridad para acceder al perfil:');
-            if (pass === null) { volverAHome(); return false; }
-            if (pass !== security && pass !== 'COD-2004') {
-                showToast('Código incorrecto', 'fa-exclamation-triangle', 'warning');
-                volverAHome();
-                return false;
-            }
-            return true;
-        }
-
-        function volverAHome() {
-            navTabs.forEach(t => t.classList.remove('active'));
-            document.querySelector('[data-section="sectionHome"]').classList.add('active');
-            Object.values(sections).forEach(s => s.classList.remove('active'));
-            $('sectionHome').classList.add('active');
-        }
-
-        // ========================================================================
-        // 6. LOGIN / REGISTRO
+        // 8. LOGIN / REGISTRO
         // ========================================================================
         function checkAuth() {
             const saved = localStorage.getItem('fincontrol_users');
@@ -1369,7 +2548,7 @@
                 }
                 state.users[user] = {
                     password: pass,
-                    perfil: { ...defaultPerfil, nombre: user, capital: 0 },
+                    perfil: { ...defaultPerfil, nombre: user },
                     transactions: [],
                     idCounter: 0,
                     security: '',
@@ -1422,7 +2601,7 @@
         });
 
         // ========================================================================
-        // 7. CIERRE DE SESIÓN
+        // 9. CIERRE DE SESIÓN
         // ========================================================================
         btnLogout.addEventListener('click', function() {
             if (!state.isLoggedIn) return;
@@ -1436,14 +2615,11 @@
             loginOverlay.classList.add('open');
             welcomeScreen.classList.add('hidden');
             setTimeout(() => { welcomeScreen.style.display = 'none'; }, 400);
-            navTabs.forEach(t => t.classList.remove('active'));
-            document.querySelector('[data-section="sectionHome"]').classList.add('active');
-            Object.values(sections).forEach(s => s.classList.remove('active'));
-            $('sectionHome').classList.add('active');
+            navigateTo('sectionHome');
         });
 
         // ========================================================================
-        // 8. DESPUÉS DE LOGIN
+        // 10. DESPUÉS DE LOGIN
         // ========================================================================
         function afterLogin() {
             const perfil = getPerfil();
@@ -1456,15 +2632,13 @@
             actualizarVistasPerfil();
             renderTabla();
             renderDashboard();
-            navTabs.forEach(t => t.classList.remove('active'));
-            document.querySelector('[data-section="sectionHome"]').classList.add('active');
-            Object.values(sections).forEach(s => s.classList.remove('active'));
-            $('sectionHome').classList.add('active');
+            navigateTo('sectionHome');
             if (tasaDisplay) tasaDisplay.textContent = perfil.tasa || 36.62;
+            menuUserName.textContent = perfil.nombre || 'Usuario';
         }
 
         // ========================================================================
-        // 9. BIENVENIDA
+        // 11. BIENVENIDA
         // ========================================================================
         function mostrarWelcome() {
             const perfil = getPerfil();
@@ -1489,7 +2663,7 @@
         }
 
         // ========================================================================
-        // 10. CONVERSIÓN
+        // 12. CONVERSIÓN
         // ========================================================================
         function convertirMonto(monto, fromCurrency, toCurrency) {
             const perfil = getPerfil();
@@ -1508,7 +2682,7 @@
         }
 
         // ========================================================================
-        // 11. RENDER DASHBOARD
+        // 13. RENDER DASHBOARD
         // ========================================================================
         function renderDashboard() {
             const perfil = getPerfil();
@@ -1525,16 +2699,18 @@
                 else egresos += t.monto;
             });
 
-            const capital = perfil.capital || 0;
-            const balance = capital + ingresos - egresos;
+            const capitalTotal = getTotalCapital(perfil);
+            const balance = capitalTotal + ingresos - egresos;
             const balanceView = convertirMonto(balance, monedaReg, monedaView);
+            const capitalView = convertirMonto(capitalTotal, monedaReg, monedaView);
 
             const cards = [
                 { icon: 'fa-wallet', label: 'Balance', value: balance, sim: simReg, sub: 'en ' + monedaReg, highlight: true },
                 { icon: 'fa-wallet', label: 'Balance', value: balanceView, sim: simView, sub: 'en ' + monedaView, highlight: true },
                 { icon: 'fa-arrow-up', label: 'Ingresos', value: ingresos, sim: simReg, sub: 'en ' + monedaReg, cls: 'positive' },
                 { icon: 'fa-arrow-down', label: 'Egresos', value: egresos, sim: simReg, sub: 'en ' + monedaReg, cls: 'egreso-card' },
-                { icon: 'fa-coins', label: 'Capital', value: capital, sim: simReg, sub: 'en ' + monedaReg },
+                { icon: 'fa-coins', label: 'Capital Total', value: capitalTotal, sim: simReg, sub: 'en ' + monedaReg },
+                { icon: 'fa-coins', label: 'Capital Total', value: capitalView, sim: simView, sub: 'en ' + monedaView },
                 { icon: 'fa-exchange-alt', label: 'Movimientos', value: transactions.length, sim: '', sub: 'total' }
             ];
 
@@ -1604,7 +2780,7 @@
         }
 
         // ========================================================================
-        // 12. RENDER TABLA (NUEVO ESTILO)
+        // 14. RENDER TABLA
         // ========================================================================
         function renderTabla() {
             const perfil = getPerfil();
@@ -1618,21 +2794,20 @@
 
             if (transactions.length === 0) {
                 tableBodyDesktop.innerHTML = `
-                    <div style="text-align:center; padding:2rem; color:var(--text-secondary); font-size:0.8rem;">
-                        <i class="fas fa-file-alt" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
+                    <div style="text-align:center; padding:1.5rem; color:var(--text-secondary); font-size:0.75rem;">
+                        <i class="fas fa-file-alt" style="font-size:1.2rem; display:block; margin-bottom:0.3rem;"></i>
                         No hay registros
                     </div>
                 `;
                 mobileCardList.innerHTML = `
-                    <div style="text-align:center; padding:1.5rem; color:var(--text-secondary); font-size:0.8rem;">
-                        <i class="fas fa-file-alt" style="font-size:1.2rem; display:block; margin-bottom:0.3rem;"></i>
+                    <div style="text-align:center; padding:1.2rem; color:var(--text-secondary); font-size:0.75rem;">
+                        <i class="fas fa-file-alt" style="font-size:1rem; display:block; margin-bottom:0.2rem;"></i>
                         No hay registros
                     </div>
                 `;
                 return;
             }
 
-            // Desktop
             let html = '';
             transactions.forEach((t, index) => {
                 const tipoClase = t.tipo === 'ingreso' ? 'ingreso' : 'egreso';
@@ -1642,7 +2817,7 @@
                 
                 if (mostrarConv && monedaView !== monedaReg) {
                     const valView = convertirMonto(t.monto, monedaReg, monedaView);
-                    montoDisplay += ` <span style="font-size:0.65rem; color:var(--text-light);">(≈ ${formatNumber(valView)} ${simView})</span>`;
+                    montoDisplay += ` <span style="font-size:0.6rem; color:var(--text-light);">(≈ ${formatNumber(valView)} ${simView})</span>`;
                 }
 
                 html += `
@@ -1658,7 +2833,6 @@
             });
             tableBodyDesktop.innerHTML = html;
 
-            // Mobile
             let mobileHtml = '';
             transactions.forEach((t, index) => {
                 const cardClass = t.tipo === 'egreso' ? 'egreso-card' : '';
@@ -1666,7 +2840,7 @@
                 let montoDisplay = `${signo} ${formatNumber(t.monto)} ${simReg}`;
                 if (mostrarConv && monedaView !== monedaReg) {
                     const valView = convertirMonto(t.monto, monedaReg, monedaView);
-                    montoDisplay += ` <span style="font-size:0.6rem; color:var(--text-light);">(≈ ${formatNumber(valView)} ${simView})</span>`;
+                    montoDisplay += ` <span style="font-size:0.55rem; color:var(--text-light);">(≈ ${formatNumber(valView)} ${simView})</span>`;
                 }
                 mobileHtml += `
                     <div class="mobile-card ${cardClass}" data-index="${index}">
@@ -1685,7 +2859,8 @@
             mobileCardList.innerHTML = mobileHtml;
 
             document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
                     const idx = parseInt(this.dataset.index);
                     verifyPassword('eliminar este registro', () => {
                         const trans = getTransactions();
@@ -1700,7 +2875,8 @@
             });
 
             document.querySelectorAll('.btn-ver-detalle').forEach(btn => {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
                     const idx = parseInt(this.dataset.index);
                     abrirDetalle(idx);
                 });
@@ -1708,7 +2884,7 @@
         }
 
         // ========================================================================
-        // 13. DETALLE
+        // 15. DETALLE
         // ========================================================================
         function abrirDetalle(index) {
             const transactions = getTransactions();
@@ -1766,25 +2942,7 @@
         });
 
         // ========================================================================
-        // 14. VERIFICAR CONTRASEÑA
-        // ========================================================================
-        function verifyPassword(action, callback) {
-            const security = getSecurity();
-            if (!security) {
-                showToast('No hay código de seguridad configurado', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            const pass = prompt(`Ingrese el código de seguridad para ${action}:`);
-            if (pass === null) return;
-            if (pass === security || pass === 'COD-2004') {
-                callback();
-            } else {
-                showToast('Código incorrecto', 'fa-exclamation-triangle', 'warning');
-            }
-        }
-
-        // ========================================================================
-        // 15. ACTUALIZAR VISTAS PERFIL
+        // 16. ACTUALIZAR VISTAS PERFIL
         // ========================================================================
         function actualizarVistasPerfil() {
             const perfil = getPerfil();
@@ -1793,7 +2951,9 @@
             viewNombre.textContent = perfil.nombre || '—';
             viewEdad.textContent = perfil.edad || '—';
             viewEmail.textContent = perfil.email || '—';
-            viewCapital.textContent = formatNumber(perfil.capital || 0) + ' ' + simReg;
+            viewCapitalBanco.textContent = formatNumber(perfil.capitalBanco || 0) + ' ' + simReg;
+            viewCapitalEfectivo.textContent = formatNumber(perfil.capitalEfectivo || 0) + ' ' + simReg;
+            viewCapitalTotal.textContent = formatNumber(getTotalCapital(perfil)) + ' ' + simReg;
             viewMonedaReg.textContent = perfil.monedaReg + ' (' + simReg + ')';
             viewMonedaView.textContent = perfil.monedaView + ' (' + obtenerSimbolo(perfil.monedaView) + ')';
             viewTasa.textContent = '1 USD = ' + (perfil.tasa || 36.62).toFixed(2) + ' NIO';
@@ -1801,11 +2961,32 @@
             const security = getSecurity();
             viewSecurity.textContent = security ? 'Configurado ✓' : 'No configurado';
             if (tasaDisplay) tasaDisplay.textContent = perfil.tasa || 36.62;
+            menuUserName.textContent = perfil.nombre || 'Usuario';
         }
 
         // ========================================================================
-        // 16. MODAL REGISTRO
+        // 17. MODAL REGISTRO (sin paso de continuar)
         // ========================================================================
+        let selectedTipo = null;
+
+        tipoIngreso.addEventListener('click', function() {
+            document.querySelectorAll('.registro-tipo-selector button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
+            this.classList.add('selected');
+            selectedTipo = 'ingreso';
+            modalTitle.textContent = 'Nuevo Ingreso';
+            btnAddModal.className = 'btn-add-modal';
+            btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir ingreso';
+        });
+
+        tipoEgreso.addEventListener('click', function() {
+            document.querySelectorAll('.registro-tipo-selector button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
+            this.classList.add('selected', 'egreso-selected');
+            selectedTipo = 'egreso';
+            modalTitle.textContent = 'Nuevo Egreso';
+            btnAddModal.className = 'btn-add-modal egreso-btn';
+            btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir egreso';
+        });
+
         function openModal() {
             if (!state.isLoggedIn) {
                 showToast('Debe iniciar sesión primero', 'fa-exclamation-triangle', 'warning');
@@ -1813,19 +2994,16 @@
                 return;
             }
             modalOverlay.classList.add('open');
-            stepTipo.style.display = 'block';
-            stepForm.style.display = 'none';
-            state.selectedTipo = null;
+            selectedTipo = null;
             tipoIngreso.classList.remove('selected', 'egreso-selected');
             tipoEgreso.classList.remove('selected', 'egreso-selected');
             modalTitle.textContent = 'Nuevo registro';
-            modalTitle.className = '';
             modalConcepto.value = '';
             modalMonto.value = '';
             modalCategoria.value = 'Comida';
             modalPago.value = 'Efectivo';
             btnAddModal.className = 'btn-add-modal';
-            btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir registro';
+            btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir';
         }
 
         function closeModal() { modalOverlay.classList.remove('open'); }
@@ -1834,46 +3012,15 @@
         modalCloseBtn.addEventListener('click', closeModal);
         modalOverlay.addEventListener('click', function(e) { if (e.target === this) closeModal(); });
 
-        tipoIngreso.addEventListener('click', function() {
-            document.querySelectorAll('.step-tipo button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
-            this.classList.add('selected');
-            state.selectedTipo = 'ingreso';
-        });
-        tipoEgreso.addEventListener('click', function() {
-            document.querySelectorAll('.step-tipo button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
-            this.classList.add('selected', 'egreso-selected');
-            state.selectedTipo = 'egreso';
-        });
-
-        btnContinuar.addEventListener('click', function() {
-            if (!state.selectedTipo) { showToast('Seleccione Ingreso o Egreso', 'fa-exclamation-triangle', 'warning'); return; }
-            stepTipo.style.display = 'none';
-            stepForm.style.display = 'block';
-            const tipoText = state.selectedTipo === 'ingreso' ? 'Ingreso' : 'Egreso';
-            modalTitle.textContent = tipoText;
-            modalTitle.className = state.selectedTipo === 'ingreso' ? 'ingreso' : 'egreso';
-            if (state.selectedTipo === 'egreso') {
-                btnAddModal.className = 'btn-add-modal egreso-btn';
-                btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir egreso';
-            } else {
-                btnAddModal.className = 'btn-add-modal';
-                btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir ingreso';
-            }
-            setTimeout(() => modalConcepto.focus(), 100);
-        });
-
-        btnVolverPaso1.addEventListener('click', function() {
-            stepTipo.style.display = 'block';
-            stepForm.style.display = 'none';
-            modalTitle.textContent = 'Nuevo registro';
-            modalTitle.className = '';
-        });
-
         formModal.addEventListener('submit', function(e) {
             e.preventDefault();
             if (!state.isLoggedIn) {
                 showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning');
                 loginOverlay.classList.add('open');
+                return;
+            }
+            if (!selectedTipo) {
+                showToast('Seleccione Ingreso o Egreso', 'fa-exclamation-triangle', 'warning');
                 return;
             }
             const concepto = modalConcepto.value.trim();
@@ -1884,7 +3031,34 @@
             }
             const categoria = modalCategoria.value;
             const pago = modalPago.value;
-            const tipo = state.selectedTipo;
+            const tipo = selectedTipo;
+
+            // Verificar si hay suficiente capital para egresos
+            const perfil = getPerfil();
+            if (tipo === 'egreso') {
+                let capitalDisponible = 0;
+                if (pago === 'Efectivo') {
+                    capitalDisponible = perfil.capitalEfectivo || 0;
+                } else {
+                    capitalDisponible = perfil.capitalBanco || 0;
+                }
+                if (capitalDisponible < monto) {
+                    const sim = obtenerSimbolo(perfil?.monedaReg || 'NIO');
+                    showToast(`No hay suficiente capital en ${pago}. Disponible: ${formatNumber(capitalDisponible)} ${sim}`, 'fa-exclamation-triangle', 'warning');
+                    return;
+                }
+                // Descontar del capital correspondiente
+                if (pago === 'Efectivo') {
+                    perfil.capitalEfectivo = (perfil.capitalEfectivo || 0) - monto;
+                } else {
+                    perfil.capitalBanco = (perfil.capitalBanco || 0) - monto;
+                }
+                setPerfil(perfil);
+            } else {
+                // Los ingresos aumentan el capital en efectivo por defecto
+                perfil.capitalEfectivo = (perfil.capitalEfectivo || 0) + monto;
+                setPerfil(perfil);
+            }
 
             const trans = getTransactions();
             const idCounter = getIdCounter();
@@ -1901,26 +3075,29 @@
 
             renderTabla();
             renderDashboard();
-            const perfil = getPerfil();
+            actualizarVistasPerfil();
             const sim = obtenerSimbolo(perfil?.monedaReg || 'NIO');
             showToast(`${tipo === 'ingreso' ? 'Ingreso' : 'Egreso'} registrado: ${concepto} (${formatNumber(monto)} ${sim})`, 'fa-check-circle', 'success');
             closeModal();
         });
 
         // ========================================================================
-        // 17. MODALES EDICIÓN
+        // 18. MODALES EDICIÓN
         // ========================================================================
-        $('btnEditPersonal').addEventListener('click', function() {
+        function verificarYEditar(action, callback) {
             if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
             const security = getSecurity();
             if (!security) { showToast('Configure un código de seguridad primero', 'fa-exclamation-triangle', 'warning'); return; }
-            verifyPassword('editar datos personales', () => {
+            verifyPassword(action, callback);
+        }
+
+        $('btnEditPersonal').addEventListener('click', function() {
+            verificarYEditar('editar datos personales', () => {
                 const perfil = getPerfil();
                 if (!perfil) return;
                 editNombre.value = perfil.nombre || '';
                 editEdad.value = perfil.edad || '';
                 editEmail.value = perfil.email || '';
-                editCapital.value = perfil.capital || 0;
                 modalEditPersonal.classList.add('open');
             });
         });
@@ -1935,7 +3112,6 @@
             perfil.nombre = editNombre.value.trim();
             perfil.edad = editEdad.value.trim();
             perfil.email = editEmail.value.trim();
-            perfil.capital = parseFloat(editCapital.value) || 0;
             setPerfil(perfil);
             modalEditPersonal.classList.remove('open');
             actualizarVistasPerfil();
@@ -1943,11 +3119,34 @@
             showToast('Datos personales actualizados', 'fa-check-circle', 'success');
         });
 
+        $('btnEditCapital').addEventListener('click', function() {
+            verificarYEditar('editar capital', () => {
+                const perfil = getPerfil();
+                if (!perfil) return;
+                editCapitalBanco.value = perfil.capitalBanco || 0;
+                editCapitalEfectivo.value = perfil.capitalEfectivo || 0;
+                modalEditCapital.classList.add('open');
+            });
+        });
+
+        closeEditCapital.addEventListener('click', () => modalEditCapital.classList.remove('open'));
+        modalEditCapital.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+
+        formEditCapital.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const perfil = getPerfil();
+            if (!perfil) return;
+            perfil.capitalBanco = parseFloat(editCapitalBanco.value) || 0;
+            perfil.capitalEfectivo = parseFloat(editCapitalEfectivo.value) || 0;
+            setPerfil(perfil);
+            modalEditCapital.classList.remove('open');
+            actualizarVistasPerfil();
+            renderDashboard();
+            showToast('Capital actualizado', 'fa-check-circle', 'success');
+        });
+
         $('btnEditCurrency').addEventListener('click', function() {
-            if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
-            const security = getSecurity();
-            if (!security) { showToast('Configure un código de seguridad primero', 'fa-exclamation-triangle', 'warning'); return; }
-            verifyPassword('editar configuración de monedas', () => {
+            verificarYEditar('editar configuración de monedas', () => {
                 const perfil = getPerfil();
                 if (!perfil) return;
                 editMonedaReg.value = perfil.monedaReg || 'NIO';
@@ -2058,7 +3257,7 @@
         });
 
         // ========================================================================
-        // 18. DEMO
+        // 19. DEMO
         // ========================================================================
         function loadDemo(user) {
             const trans = state.users[user].transactions || [];
@@ -2085,7 +3284,7 @@
         }
 
         // ========================================================================
-        // 19. INICIALIZAR
+        // 20. INICIALIZAR
         // ========================================================================
         const saved = localStorage.getItem('fincontrol_users');
         if (saved) {
@@ -2119,13 +3318,23 @@
                 if (modalDetalleOverlay.classList.contains('open')) cerrarDetalle();
                 if (modalOverlay.classList.contains('open')) closeModal();
                 if (modalEditPersonal.classList.contains('open')) modalEditPersonal.classList.remove('open');
+                if (modalEditCapital.classList.contains('open')) modalEditCapital.classList.remove('open');
                 if (modalEditCurrency.classList.contains('open')) modalEditCurrency.classList.remove('open');
                 if (modalSetSecurity.classList.contains('open')) modalSetSecurity.classList.remove('open');
+                if (modalSecurityOverlay.classList.contains('open')) closeSecurityModal();
+                if (menuSidebar.classList.contains('open')) toggleMenu(false);
             }
         });
 
         console.log('🔐 FinControl Pro - Código especial: COD-2004');
         console.log('💰 Tasas: 1 USD = 36.62 NIO');
+        console.log('🏦 Capital dividido en Banco y Efectivo');
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 600 && menuSidebar.classList.contains('open')) {
+                toggleMenu(false);
+            }
+        });
 
     })();
 </script>
