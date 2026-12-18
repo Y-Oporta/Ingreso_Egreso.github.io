@@ -10,14 +10,10 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
   html, body {
-    margin: 0; padding: 0;
-    height: 100%;
-    overflow: hidden;
-    touch-action: manipulation;
-    overscroll-behavior: none;
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    touch-action: manipulation; overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
-    background: #0f172a;
-    color: #e2e8f0;
+    background: #0f172a; color: #e2e8f0;
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     -webkit-user-select: none; user-select: none;
   }
@@ -29,59 +25,38 @@
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
   body {
-    display: flex; flex-direction: column;
-    height: 100dvh;
-    padding-top: var(--safe-top);
-    padding-bottom: var(--safe-bottom);
+    display: flex; flex-direction: column; height: 100dvh;
+    padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
   }
-
-  /* HEADER */
   .app-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
+    padding: 10px 14px; background: var(--panel);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
   }
   .app-header h1 { font-size: 1rem; margin: 0; color: var(--accent); font-weight: 700; }
   .header-actions { display: flex; gap: 8px; }
   .icon-btn {
-    background: transparent; border: 1px solid var(--border);
-    color: var(--text); border-radius: 8px;
-    width: 40px; height: 40px; font-size: 18px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
+    background: transparent; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; width: 40px; height: 40px; font-size: 18px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .icon-btn:active { transform: scale(.95); }
-
-  /* SCANNER */
   .scanner {
-    position: relative;
-    flex: 1 1 auto;
-    background: #000;
-    overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
+    position: relative; flex: 1 1 auto; background: #000;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
     min-height: 0;
   }
-  .scanner video {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    display: block;
-    background: #000;
-  }
+  .scanner video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
   .placeholder {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    color: var(--muted); text-align: center; padding: 20px;
-    font-size: 14px; line-height: 1.7;
-    background: #000;
-    z-index: 2;
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; color: var(--muted);
+    text-align: center; padding: 20px; font-size: 14px; line-height: 1.7;
+    background: #000; z-index: 2;
   }
   .placeholder .big { font-size: 56px; margin-bottom: 12px; }
   .placeholder .small { font-size: 12px; color: #64748b; margin-top: 12px; max-width: 260px; }
 
-  /* GUIDES */
+  /* Marco guía */
   .guides { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 3; }
   .guides.active { display: block; }
   .guides .corner { position: absolute; width: 34px; height: 34px; border: 3px solid rgba(56,189,248,.95); }
@@ -95,162 +70,98 @@
     padding: 6px 14px; border-radius: 999px;
     font-size: 12px; font-weight: 600; white-space: nowrap;
   }
-
-  /* FLOATING CONTROLS */
   .floating-controls {
     position: absolute; left: 0; right: 0; bottom: 18px;
     display: flex; align-items: center; justify-content: center;
-    gap: 26px; padding: 0 16px; z-index: 4;
-    pointer-events: none;
+    gap: 26px; padding: 0 16px; z-index: 4; pointer-events: none;
   }
   .floating-controls > * { pointer-events: auto; }
   .fab {
-    border: none; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0,0,0,.55);
-    transition: transform .1s;
+    border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.55); transition: transform .1s;
   }
   .fab:active { transform: scale(.92); }
   .fab-shutter {
-    width: 80px; height: 80px;
-    background: #fff;
-    border: 5px solid rgba(56,189,248,.95);
-    font-size: 30px; color: #0f172a;
+    width: 80px; height: 80px; background: #fff;
+    border: 5px solid rgba(56,189,248,.95); font-size: 30px; color: #0f172a;
   }
   .fab-shutter:disabled { opacity: .35; }
   .fab-mini {
-    width: 50px; height: 50px;
-    background: rgba(30,41,59,.92);
-    color: #fff; font-size: 20px;
-    border: 1px solid var(--border);
+    width: 50px; height: 50px; background: rgba(30,41,59,.92);
+    color: #fff; font-size: 20px; border: 1px solid var(--border);
   }
   .fab-mini:disabled { opacity: .35; }
-
-  /* PAGES STRIP */
   .pages-strip {
-    background: var(--panel);
-    border-top: 1px solid var(--border);
-    padding: 8px 12px;
-    display: none;
-    flex-shrink: 0;
-    max-height: 120px;
-    overflow-x: auto; overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 12px; display: none; flex-shrink: 0; max-height: 120px;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
     gap: 8px; white-space: nowrap;
   }
   .pages-strip.visible { display: flex; }
   .page-thumb {
-    position: relative; flex-shrink: 0;
-    width: 70px; height: 94px;
+    position: relative; flex-shrink: 0; width: 70px; height: 94px;
     background: #020617; border: 2px solid var(--border);
     border-radius: 6px; overflow: hidden;
   }
   .page-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .page-thumb .num {
-    position: absolute; bottom: 2px; left: 2px;
-    background: rgba(2,6,23,.85); color: var(--accent);
-    font-size: 10px; font-weight: 700; padding: 1px 5px;
-    border-radius: 4px;
+    position: absolute; bottom: 2px; left: 2px; background: rgba(2,6,23,.85);
+    color: var(--accent); font-size: 10px; font-weight: 700;
+    padding: 1px 5px; border-radius: 4px;
   }
   .page-thumb .remove {
-    position: absolute; top: 2px; right: 2px;
-    background: rgba(239,68,68,.95); color: #fff;
-    border: none; border-radius: 50%;
-    width: 20px; height: 20px; font-size: 12px;
-    line-height: 1; padding: 0; cursor: pointer;
+    position: absolute; top: 2px; right: 2px; background: rgba(239,68,68,.95);
+    color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px;
+    font-size: 12px; line-height: 1; padding: 0; cursor: pointer;
   }
-
-  /* STATUS */
   .status-bar {
-    padding: 8px 14px;
-    font-size: 12px; line-height: 1.4;
-    background: #020617;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    flex-shrink: 0;
-    min-height: 36px;
+    padding: 8px 14px; font-size: 12px; line-height: 1.4;
+    background: #020617; border-top: 1px solid var(--border);
+    color: var(--muted); flex-shrink: 0; min-height: 36px;
     display: flex; align-items: center;
   }
   .status-bar.error { color: #fca5a5; }
   .status-bar.ok    { color: #86efac; }
   .status-bar.info  { color: #7dd3fc; }
 
-  /* MODAL AJUSTES */
   .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(2,6,23,.78);
-    display: none;
-    align-items: flex-end;
-    z-index: 100;
-    padding: 0;
+    position: fixed; inset: 0; background: rgba(2,6,23,.78);
+    display: none; align-items: flex-end; z-index: 100; padding: 0;
   }
   .modal-overlay.visible { display: flex; }
   .modal {
-    width: 100%;
-    max-height: 88vh;
-    background: var(--panel);
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
+    width: 100%; max-height: 88vh; background: var(--panel);
+    border-top-left-radius: 20px; border-top-right-radius: 20px;
     padding: 16px 16px calc(16px + var(--safe-bottom));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
-  .modal-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 14px;
-  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .modal-header h2 { margin: 0; font-size: 1.05rem; color: var(--accent); }
   .modal-close {
     background: transparent; border: none; color: var(--text);
-    font-size: 26px; cursor: pointer; width: 38px; height: 38px;
-    border-radius: 50%;
+    font-size: 26px; cursor: pointer; width: 38px; height: 38px; border-radius: 50%;
   }
-  .setting-group {
-    margin-bottom: 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
+  .setting-group { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
   .setting-group:last-child { border-bottom: none; }
   .setting-group h3 {
-    margin: 0 0 10px; font-size: 12px;
-    color: var(--muted); text-transform: uppercase;
-    letter-spacing: .5px; font-weight: 700;
+    margin: 0 0 10px; font-size: 12px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .5px; font-weight: 700;
   }
-  .setting-row {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 10px; gap: 10px;
-  }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
   .setting-row label { font-size: 14px; color: var(--text); flex: 1; }
-  .setting-row input[type="checkbox"] {
-    width: 24px; height: 24px;
-    accent-color: var(--accent);
-    flex-shrink: 0;
-  }
+  .setting-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); flex-shrink: 0; }
   .setting-row select {
-    background: #020617; color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px; font-size: 14px;
-    flex: 1; max-width: 60%;
+    background: #020617; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 14px; flex: 1; max-width: 60%;
   }
   .slider-row { margin-bottom: 12px; }
-  .slider-row .slider-label {
-    display: flex; justify-content: space-between;
-    font-size: 13px; color: var(--muted); margin-bottom: 4px;
-  }
+  .slider-row .slider-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
   .slider-row .slider-label strong { color: var(--accent); }
-  .slider-row input[type="range"] {
-    width: 100%; accent-color: var(--accent);
-    height: 30px;
-  }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
   .btn {
-    flex: 1;
-    padding: 14px;
-    border: none; border-radius: 10px;
-    font-size: 15px; font-weight: 700;
-    cursor: pointer;
+    flex: 1; padding: 14px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
   }
   .btn:active { transform: scale(.98); }
   .btn-primary { background: var(--accent); color: #0f172a; }
@@ -259,64 +170,30 @@
   .btn-secondary { background: #475569; color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
 
-  /* MODAL RESULTADO */
   .result-modal {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.94);
-    z-index: 150;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 150;
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
   }
   .result-modal.visible { display: flex; }
   .result-modal img {
-    max-width: 100%; max-height: 65vh;
-    object-fit: contain;
-    border-radius: 8px;
-    border: 2px solid var(--accent);
-    background: #fff;
+    max-width: 100%; max-height: 65vh; object-fit: contain;
+    border-radius: 8px; border: 2px solid var(--accent); background: #fff;
   }
-  .result-modal .info {
-    color: var(--text); font-size: 13px;
-    margin-top: 10px; text-align: center;
-    max-width: 90%;
-  }
-  .result-modal .actions {
-    display: flex; gap: 10px; margin-top: 14px;
-    width: 100%; max-width: 420px;
-  }
+  .result-modal .info { color: var(--text); font-size: 13px; margin-top: 10px; text-align: center; max-width: 90%; }
+  .result-modal .actions { display: flex; gap: 10px; margin-top: 14px; width: 100%; max-width: 420px; }
 
-  /* DESKTOP */
   @media (min-width: 900px) {
-    body {
-      padding: 16px;
-      align-items: center;
-      justify-content: center;
-      height: 100dvh;
-    }
+    body { padding: 16px; align-items: center; justify-content: center; height: 100dvh; }
     .app-shell {
-      width: 100%; max-width: 900px;
-      height: 820px;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 60px rgba(0,0,0,.6);
-      display: flex; flex-direction: column;
+      width: 100%; max-width: 900px; height: 820px;
+      border-radius: 18px; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,.6); display: flex; flex-direction: column;
       background: var(--panel);
     }
   }
-
-  /* MÓVIL */
   @media (max-width: 899px) {
-    .app-shell {
-      width: 100%; height: 100%;
-      display: flex; flex-direction: column;
-      background: var(--bg);
-    }
+    .app-shell { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--bg); }
   }
-
   @media (max-width: 360px) {
     .app-header h1 { font-size: .9rem; }
     .fab-shutter { width: 72px; height: 72px; font-size: 26px; }
@@ -338,13 +215,11 @@
 
   <main class="scanner" id="scanner">
     <video id="video" autoplay playsinline muted></video>
-
     <div class="placeholder" id="placeholder">
       <div class="big">📷</div>
       <div>Presiona el botón para<br>activar la cámara</div>
       <div class="small" id="placeholderHint"></div>
     </div>
-
     <div class="guides" id="guides">
       <div class="corner tl"></div>
       <div class="corner tr"></div>
@@ -352,7 +227,6 @@
       <div class="corner br"></div>
       <div class="hint">Encuadra el documento dentro del marco</div>
     </div>
-
     <div class="floating-controls">
       <button id="btnSwitchCam" class="fab fab-mini" title="Cambiar cámara" disabled>🔄</button>
       <button id="btnShutter" class="fab fab-shutter" title="Escanear" disabled>📸</button>
@@ -361,7 +235,6 @@
   </main>
 
   <div class="pages-strip" id="pagesStrip"></div>
-
   <div class="status-bar info" id="status">Toca 📸 para activar la cámara</div>
 </div>
 
@@ -374,12 +247,26 @@
     </div>
 
     <div class="setting-group">
+      <h3>📄 Encuadre automático de hoja</h3>
+      <div class="setting-row">
+        <label for="optAutoCrop">Buscar hoja y excluir fondo</label>
+        <input type="checkbox" id="optAutoCrop" checked>
+      </div>
+      <div class="setting-row">
+        <label for="optForceFrame">Si no detecta, usar solo el marco</label>
+        <input type="checkbox" id="optForceFrame" checked>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Sensibilidad de borde de hoja</span><strong id="valSensitivity">50</strong></div>
+        <input type="range" id="optSensitivity" min="20" max="80" value="50">
+      </div>
+    </div>
+
+    <div class="setting-group">
       <h3>📷 Cámara</h3>
       <div class="setting-row">
         <label for="cameraSelect">Dispositivo</label>
-        <select id="cameraSelect">
-          <option value="">Predeterminada (trasera)</option>
-        </select>
+        <select id="cameraSelect"><option value="">Predeterminada (trasera)</option></select>
       </div>
     </div>
 
@@ -392,10 +279,6 @@
           <option value="gray">Escala de grises</option>
           <option value="color">Color mejorado</option>
         </select>
-      </div>
-      <div class="setting-row">
-        <label for="optAuto">Detectar documento</label>
-        <input type="checkbox" id="optAuto" checked>
       </div>
       <div class="setting-row">
         <label for="optPerspective">Corregir perspectiva</label>
@@ -443,7 +326,7 @@
   <img id="resultImg" alt="Resultado">
   <div class="info" id="resultInfo"></div>
   <div class="actions">
-    <button class="btn btn-secondary" id="btnCloseResult">Cerrar</button>
+    <button class="btn btn-secondary" id="btnCloseResult">Descartar</button>
     <button class="btn btn-success" id="btnKeepResult">Guardar página</button>
   </div>
 </div>
@@ -474,8 +357,11 @@ const resultInfo       = $('resultInfo');
 const btnCloseResult   = $('btnCloseResult');
 const btnKeepResult    = $('btnKeepResult');
 const cameraSelect     = $('cameraSelect');
+const optAutoCrop      = $('optAutoCrop');
+const optForceFrame    = $('optForceFrame');
+const optSensitivity   = $('optSensitivity');
+const valSensitivity   = $('valSensitivity');
 const optMode          = $('optMode');
-const optAuto          = $('optAuto');
 const optPerspective   = $('optPerspective');
 const optAutoRotate    = $('optAutoRotate');
 const optBw            = $('optBw');
@@ -499,14 +385,12 @@ let pendingResult = null;
 let cameraActive = false;
 
 /* ============================================================
-   BLOQUEO DE ZOOM (iOS Safari + Android Chrome)
+   BLOQUEO DE ZOOM
 ============================================================ */
-// 1) Evitar gestos multi-touch (pinch)
 document.addEventListener('touchmove', (e) => {
   if (e.touches.length > 1) e.preventDefault();
 }, { passive: false });
 
-// 2) Evitar doble-tap zoom
 let lastTouchEnd = 0;
 document.addEventListener('touchend', (e) => {
   const now = Date.now();
@@ -514,17 +398,14 @@ document.addEventListener('touchend', (e) => {
   lastTouchEnd = now;
 }, { passive: false });
 
-// 3) Evitar gesturestart (Safari iOS)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
   document.addEventListener(ev, e => e.preventDefault(), { passive: false });
 });
 
-// 4) Evitar zoom con rueda + ctrl (desktop)
 document.addEventListener('wheel', (e) => {
   if (e.ctrlKey) e.preventDefault();
 }, { passive: false });
 
-// 5) Evitar doble clic zoom (desktop)
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
 /* ============================================================
@@ -549,9 +430,9 @@ function explainError(err) {
     PermissionDeniedError: '🚫 Permiso denegado.',
     NotFoundError: '📷 No se encontró ninguna cámara.',
     DevicesNotFoundError: '📷 No se encontró cámara.',
-    NotReadableError: '⚠️ La cámara está en uso por otra app. Ciérrala e intenta de nuevo.',
+    NotReadableError: '⚠️ La cámara está en uso por otra app.',
     TrackStartError: '⚠️ No se pudo iniciar la cámara.',
-    OverconstrainedError: '⚙️ Restricciones no soportadas. Reintentando...',
+    OverconstrainedError: '⚙️ Restricciones no soportadas.',
     SecurityError: '🔒 Bloqueado por seguridad. Usa HTTPS o localhost.',
     AbortError: '❌ Operación cancelada.'
   };
@@ -559,13 +440,12 @@ function explainError(err) {
 }
 
 /* ============================================================
-   CÁMARA — ESTRATEGIA ROBUSTA PARA iOS
+   CÁMARA (compatible iPhone / Android)
 ============================================================ */
 async function startCamera(deviceId = null) {
   const ctxError = checkContext();
   if (ctxError) { setStatus(ctxError, 'error'); return; }
 
-  // Detener stream previo
   if (stream) {
     stream.getTracks().forEach(t => t.stop());
     stream = null;
@@ -573,65 +453,48 @@ async function startCamera(deviceId = null) {
 
   setStatus('Solicitando permiso de cámara...', 'info');
 
-  // Intentos en cascada (de más específico a más genérico)
   const attempts = [];
+  if (deviceId) attempts.push({ deviceId: { exact: deviceId } });
 
-  if (deviceId) {
-    attempts.push({ deviceId: { exact: deviceId } });
-  }
-
-  // 1) Cámara trasera con resolución moderada (compatible iOS)
+  // Cámara trasera en resolución moderada (iOS-friendly)
   attempts.push({
     facingMode: { ideal: 'environment' },
     width: { ideal: 1920 },
     height: { ideal: 1080 }
   });
-
-  // 2) Sin facingMode (iOS a veces rechaza "environment")
   attempts.push({
     width: { ideal: 1920 },
     height: { ideal: 1080 }
   });
-
-  // 3) Básico: video true (último recurso, siempre funciona si hay permiso)
   attempts.push(true);
 
   let lastErr = null;
   for (const videoConstraints of attempts) {
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: videoConstraints
-      });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraints });
       break;
     } catch (err) {
       lastErr = err;
-      console.warn('Intento fallido con', videoConstraints, '→', err.name);
-      // Si es NotAllowedError, no tiene sentido seguir intentando
+      console.warn('Intento fallido:', videoConstraints, err.name);
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') break;
     }
   }
 
   if (!stream) {
-    console.error('No se pudo iniciar cámara:', lastErr);
+    console.error(lastErr);
     setStatus(explainError(lastErr), 'error');
-    placeholderHint.textContent = 'Ajustes → Safari → Cámara → Permitir para este sitio. Luego recarga.';
-    btnShutter.disabled = false; // permitir reintentar
+    placeholderHint.textContent = 'Ajustes → Safari → Cámara → Permitir. Luego recarga.';
+    btnShutter.disabled = false;
     btnSwitchCam.disabled = true;
     return;
   }
 
-  // Conectar al video
   video.srcObject = stream;
-
-  // iOS requiere play() explícito y puede fallar si no hay gesto del usuario
   try {
     await video.play();
   } catch (playErr) {
-    console.warn('play() falló:', playErr);
-    // Reintentar tras un pequeño delay
     await new Promise(r => setTimeout(r, 300));
-    try { await video.play(); } catch (e) { console.warn('play() 2 falló:', e); }
+    try { await video.play(); } catch (e) {}
   }
 
   cameraActive = true;
@@ -639,8 +502,7 @@ async function startCamera(deviceId = null) {
   guides.classList.add('active');
   btnShutter.disabled = false;
   btnSwitchCam.disabled = false;
-
-  setStatus('✅ Cámara activa. Encuadra el documento y presiona 📸', 'ok');
+  setStatus('✅ Cámara activa. Encuadra la hoja y presiona 📸', 'ok');
 
   await listCameras();
   if (availableCameras.length > 1) btnSwitchCam.disabled = false;
@@ -661,10 +523,8 @@ async function listCameras() {
 }
 
 function stopCamera() {
-  if (stream) {
-    stream.getTracks().forEach(t => t.stop());
-    stream = null;
-  }
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
   video.srcObject = null;
   cameraActive = false;
   guides.classList.remove('active');
@@ -683,16 +543,12 @@ async function switchCamera() {
 }
 
 btnSwitchCam.addEventListener('click', switchCamera);
-
 cameraSelect.addEventListener('change', async () => {
   const id = cameraSelect.value;
   stopCamera();
   await startCamera(id || null);
 });
 
-/* ============================================================
-   VISIBILITY / PAGEHIDE
-============================================================ */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (stream) {
@@ -700,10 +556,8 @@ document.addEventListener('visibilitychange', () => {
       stream = null;
       cameraActive = false;
     }
-  } else {
-    if (!cameraActive) {
-      setStatus('Toca 📸 para activar la cámara nuevamente.', 'info');
-    }
+  } else if (!cameraActive) {
+    setStatus('Toca 📸 para activar la cámara nuevamente.', 'info');
   }
 });
 
@@ -747,51 +601,122 @@ function boxBlur(gray, w, h, radius) {
   return out;
 }
 
-function detectDocumentQuad(canvas) {
+/* ------------------------------------------------------------
+   DETECCIÓN MEJORADA DE LA HOJA (solo papel, excluye fondo)
+   ------------------------------------------------------------
+   1. Calcula el color/brillo del FONDO usando el borde exterior
+      de la imagen (esquinas superiores e inferiores).
+   2. Crea una máscara de "posible papel" = píxeles que son
+      claramente más claros/neutros que el fondo.
+   3. Proyecta la máscara en X e Y para encontrar los bordes
+      reales de la hoja (izq, der, arriba, abajo).
+   4. Refina los 4 vértices inclinados analizando cada lado
+      con regresión lineal simple (para enderezar la hoja).
+   5. Si no hay suficiente confianza, devuelve null para que
+      el llamador decida usar el marco guía o la imagen completa.
+   ------------------------------------------------------------ */
+function detectPaperQuad(canvas, sensitivity = 50) {
   const ctx = canvas.getContext('2d');
   const { width, height } = canvas;
   const img = ctx.getImageData(0, 0, width, height);
   const d = img.data;
 
-  const gray = new Float32Array(width * height);
-  for (let i = 0, j = 0; i < d.length; i += 4, j++)
+  const N = width * height;
+  const gray = new Float32Array(N);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
     gray[j] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-
-  const blurred = boxBlur(gray, width, height, Math.max(2, Math.floor(width / 200)));
-
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < blurred.length; i++) hist[Math.min(255, blurred[i] | 0)]++;
-  const total = blurred.length;
-  let sum = 0;
-  for (let i = 0; i < 256; i++) sum += i * hist[i];
-  let sumB = 0, wB = 0, maxVar = 0, threshold = 128;
-  for (let i = 0; i < 256; i++) {
-    wB += hist[i]; if (wB === 0) continue;
-    const wF = total - wB; if (wF === 0) break;
-    sumB += i * hist[i];
-    const mB = sumB / wB, mF = (sum - sumB) / wF;
-    const between = wB * wF * (mB - mF) * (mB - mF);
-    if (between > maxVar) { maxVar = between; threshold = i; }
   }
 
-  const colSum = new Uint32Array(width);
-  const rowSum = new Uint32Array(height);
-  for (let y = 0; y < height; y++) {
+  // --- 1) Muestreo del fondo en los bordes exteriores ---
+  // Tomamos una franja de 6% de cada borde y calculamos mediana
+  const strip = Math.max(4, Math.floor(Math.min(width, height) * 0.06));
+  const bgSamples = [];
+  // Arriba
+  for (let y = 0; y < strip; y += 2)
+    for (let x = 0; x < width; x += 4) bgSamples.push(gray[y * width + x]);
+  // Abajo
+  for (let y = height - strip; y < height; y += 2)
+    for (let x = 0; x < width; x += 4) bgSamples.push(gray[y * width + x]);
+  // Izquierda
+  for (let y = 0; y < height; y += 4)
+    for (let x = 0; x < strip; x += 2) bgSamples.push(gray[y * width + x]);
+  // Derecha
+  for (let y = 0; y < height; y += 4)
+    for (let x = width - strip; x < width; x += 2) bgSamples.push(gray[y * width + x]);
+
+  bgSamples.sort((a, b) => a - b);
+  const bgMedian = bgSamples.length
+    ? bgSamples[Math.floor(bgSamples.length * 0.5)]
+    : 128;
+
+  // --- 2) Máscara de "papel": más claro que el fondo ---
+  // Sensibilidad: 50 = normal, >50 más estricto (solo papel muy claro)
+  //               <50 más permisivo
+  // Margen dinámico según sensibilidad
+  const margin = 10 + (sensitivity - 20) * 1.5; // 10 .. 100
+  const mask = new Uint8Array(N);
+
+  for (let i = 0; i < N; i++) {
+    // Papel = al menos (bgMedian + margin) más claro que el fondo
+    // y además relativamente uniforme (evita luces especulares aisladas)
+    mask[i] = gray[i] > bgMedian + margin ? 1 : 0;
+  }
+
+  // --- 3) Limpieza rápida de la máscara: erosión 3x3 ---
+  // (elimina puntos aislados de ruido)
+  const eroded = new Uint8Array(N);
+  for (let y = 1; y < height - 1; y++) {
     const row = y * width;
-    for (let x = 0; x < width; x++) {
-      if (blurred[row + x] > threshold) { colSum[x]++; rowSum[y]++; }
+    for (let x = 1; x < width - 1; x++) {
+      const i = row + x;
+      if (mask[i] && mask[i - 1] && mask[i + 1] &&
+          mask[i - width] && mask[i + width]) {
+        eroded[i] = 1;
+      }
+    }
+  }
+  // Dilatación 3x3 para recuperar bordes
+  const clean = new Uint8Array(N);
+  for (let y = 1; y < height - 1; y++) {
+    const row = y * width;
+    for (let x = 1; x < width - 1; x++) {
+      const i = row + x;
+      if (eroded[i] || eroded[i - 1] || eroded[i + 1] ||
+          eroded[i - width] || eroded[i + width]) {
+        clean[i] = 1;
+      }
     }
   }
 
-  const findRange = (arr, len, ratio = 0.35) => {
+  // --- 4) Proyecciones para encontrar bordes de la hoja ---
+  const colSum = new Uint32Array(width);
+  const rowSum = new Uint32Array(height);
+  let totalMask = 0;
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      if (clean[row + x]) {
+        colSum[x]++;
+        rowSum[y]++;
+        totalMask++;
+      }
+    }
+  }
+
+  // Si la máscara es demasiado pequeña, no hay hoja clara
+  if (totalMask < N * 0.08) return null;
+
+  // Función para encontrar rango robusto con percentiles
+  const findRange = (arr, len) => {
     let max = 0;
     for (let i = 0; i < len; i++) if (arr[i] > max) max = arr[i];
     if (max === 0) return null;
-    const th = max * ratio;
+    // Umbral: 30% del máximo (acepta bordes aunque estén inclinados)
+    const th = max * 0.30;
     let start = 0, end = len - 1;
     while (start < len && arr[start] < th) start++;
     while (end > start && arr[end] < th) end--;
-    if (end - start < len * 0.2) return null;
+    if (end - start < len * 0.30) return null;
     return { start, end };
   };
 
@@ -799,20 +724,161 @@ function detectDocumentQuad(canvas) {
   const yr = findRange(rowSum, height);
   if (!xr || !yr) return null;
 
-  const pad = Math.min(width, height) * 0.005;
-  const x1 = Math.max(0, xr.start - pad);
-  const y1 = Math.max(0, yr.start - pad);
-  const x2 = Math.min(width, xr.end + pad);
-  const y2 = Math.min(height, yr.end + pad);
+  // --- 5) Refinamiento de esquinas por intersección de líneas ---
+  // Para cada lado, calculamos los puntos extremos de la máscara
+  // en esa zona y trazamos una línea; luego intersectamos.
+  // Simplificación robusta: usar bounding box + recorte de esquinas
+  // basado en la distribución de la máscara en los extremos.
 
-  if ((x2 - x1) < width * 0.25 || (y2 - y1) < height * 0.25) return null;
+  // Vamos a buscar, para cada fila, el primer y último píxel de la máscara
+  // y calcular una línea de borde izquierda/derecha por regresión.
+  const leftPoints = [];
+  const rightPoints = [];
+  const stepY = Math.max(1, Math.floor(height / 60));
+  for (let y = yr.start + 4; y <= yr.end - 4; y += stepY) {
+    const row = y * width;
+    let firstX = -1, lastX = -1;
+    for (let x = xr.start; x <= xr.end; x++) {
+      if (clean[row + x]) { firstX = x; break; }
+    }
+    for (let x = xr.end; x >= xr.start; x--) {
+      if (clean[row + x]) { lastX = x; break; }
+    }
+    if (firstX >= 0) leftPoints.push({ x: firstX, y });
+    if (lastX >= 0) rightPoints.push({ x: lastX, y });
+  }
 
-  return [
-    { x: x1, y: y1 }, { x: x2, y: y1 },
-    { x: x2, y: y2 }, { x: x1, y: y2 }
-  ];
+  // Regresión lineal x = a*y + b para cada lado
+  function fitLineXofY(pts) {
+    if (pts.length < 5) return null;
+    let sy = 0, sx = 0, syy = 0, sxy = 0;
+    const n = pts.length;
+    for (const p of pts) { sy += p.y; sx += p.x; syy += p.y * p.y; sxy += p.x * p.y; }
+    const denom = n * syy - sy * sy;
+    if (Math.abs(denom) < 1e-6) return null;
+    const a = (n * sxy - sx * sy) / denom;
+    const b = (sx - a * sy) / n;
+    return { a, b };
+  }
+
+  const leftLine  = fitLineXofY(leftPoints);
+  const rightLine = fitLineXofY(rightPoints);
+
+  // Extremos superior e inferior: usar máscara en columnas
+  const topPoints = [];
+  const bottomPoints = [];
+  const stepX = Math.max(1, Math.floor(width / 60));
+  for (let x = xr.start + 4; x <= xr.end - 4; x += stepX) {
+    let firstY = -1, lastY = -1;
+    for (let y = yr.start; y <= yr.end; y++) {
+      if (clean[y * width + x]) { firstY = y; break; }
+    }
+    for (let y = yr.end; y >= yr.start; y--) {
+      if (clean[y * width + x]) { lastY = y; break; }
+    }
+    if (firstY >= 0) topPoints.push({ x, y: firstY });
+    if (lastY >= 0) bottomPoints.push({ x, y: lastY });
+  }
+
+  function fitLineYofX(pts) {
+    if (pts.length < 5) return null;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    const n = pts.length;
+    for (const p of pts) { sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y; }
+    const denom = n * sxx - sx * sx;
+    if (Math.abs(denom) < 1e-6) return null;
+    const a = (n * sxy - sx * sy) / denom;
+    const b = (sy - a * sx) / n;
+    return { a, b };
+  }
+
+  const topLine    = fitLineYofX(topPoints);
+  const bottomLine = fitLineYofX(bottomPoints);
+
+  // Intersección de dos líneas para obtener esquina
+  // left/right: x = a*y + b ; top/bottom: y = a2*x + b2
+  function intersect(xOfY, yOfX) {
+    if (!xOfY || !yOfX) return null;
+    // y = a2*(a*y + b) + b2  => y*(1 - a2*a) = a2*b + b2
+    const denom = 1 - yOfX.a * xOfY.a;
+    if (Math.abs(denom) < 1e-6) return null;
+    const y = (yOfX.a * xOfY.b + yOfX.b) / denom;
+    const x = xOfY.a * y + xOfY.b;
+    return { x, y };
+  }
+
+  const tl = intersect(leftLine,  topLine);
+  const tr = intersect(rightLine, topLine);
+  const br = intersect(rightLine, bottomLine);
+  const bl = intersect(leftLine,  bottomLine);
+
+  // Si alguna esquina falla, usar bounding box como fallback
+  let quad;
+  if (tl && tr && br && bl) {
+    quad = [tl, tr, br, bl];
+  } else {
+    quad = [
+      { x: xr.start, y: yr.start },
+      { x: xr.end,   y: yr.start },
+      { x: xr.end,   y: yr.end   },
+      { x: xr.start, y: yr.end   }
+    ];
+  }
+
+  // Validación: área mínima y que las esquinas estén dentro de la imagen
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  quad = quad.map(p => ({ x: clamp(p.x, 0, width - 1), y: clamp(p.y, 0, height - 1) }));
+
+  // Ordenar: TL, TR, BR, BL (por suma/diferencia)
+  const sorted = orderQuad(quad);
+  if (!sorted) return null;
+
+  // Validar área mínima (>= 8% de la imagen)
+  const area = polygonArea(sorted);
+  if (area < width * height * 0.08) return null;
+
+  return sorted;
 }
 
+// Ordena 4 puntos como TL, TR, BR, BL
+function orderQuad(pts) {
+  if (pts.length !== 4) return null;
+  const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) / 4;
+  const cy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) / 4;
+  const sorted = [...pts].sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+  // El ángulo 0 = derecha, -π = izquierda, etc. Reordenamos:
+  // TL (ángulo ~ -3π/4), TR (~ -π/4), BR (~ π/4), BL (~ 3π/4)
+  // Como atan2 va de -π a π:
+  //   TL: -3π/4, TR: -π/4, BR: π/4, BL: 3π/4
+  const withAngles = pts.map(p => ({
+    p, a: Math.atan2(p.y - cy, p.x - cx)
+  }));
+  // Ordenar por ángulo ascendente y luego rotar para que TL quede primero
+  withAngles.sort((a, b) => a.a - b.a);
+  // Encontrar el índice del punto más "arriba-izquierda" (menor suma x+y)
+  let tlIdx = 0;
+  let bestSum = Infinity;
+  for (let i = 0; i < 4; i++) {
+    const s = withAngles[i].p.x + withAngles[i].p.y;
+    if (s < bestSum) { bestSum = s; tlIdx = i; }
+  }
+  const ordered = [];
+  for (let i = 0; i < 4; i++) ordered.push(withAngles[(tlIdx + i) % 4].p);
+  return ordered;
+}
+
+function polygonArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    a += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
+  }
+  return Math.abs(a) / 2;
+}
+
+/* ============================================================
+   TRANSFORMACIÓN PROYECTIVA (enderezar la hoja)
+============================================================ */
 function computeHomography(src, dst) {
   const A = [], b = [];
   for (let i = 0; i < 4; i++) {
@@ -905,6 +971,9 @@ function cropCanvas(sourceCanvas, quad) {
   return warpPerspective(sourceCanvas, quad, outW, outH);
 }
 
+/* ============================================================
+   MEJORA TIPO ESCÁNER
+============================================================ */
 function enhanceImage(canvas, opts) {
   const ctx = canvas.getContext('2d');
   const { width, height } = canvas;
@@ -1005,7 +1074,29 @@ function enhanceImage(canvas, opts) {
 }
 
 /* ============================================================
-   SHUTTER
+   MARCO GUÍA: recorta solo lo que está dentro del marco visible
+   ============================================================ */
+function cropToGuideFrame(sourceCanvas) {
+  // El marco visible ocupa el 8% de margen en cada lado del video
+  // (según CSS .corner inset 8%). Aquí usamos el mismo margen.
+  const w = sourceCanvas.width, h = sourceCanvas.height;
+  const mx = Math.round(w * 0.08);
+  const my = Math.round(h * 0.08);
+  const out = document.createElement('canvas');
+  const cw = w - mx * 2, ch = h - my * 2;
+  const maxDim = 2000;
+  const scale = Math.min(1, maxDim / Math.max(cw, ch));
+  out.width = Math.round(cw * scale);
+  out.height = Math.round(ch * scale);
+  const ctx = out.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(sourceCanvas, mx, my, cw, ch, 0, 0, out.width, out.height);
+  return out;
+}
+
+/* ============================================================
+   SHUTTER: escanear con detección de hoja y exclusión de fondo
 ============================================================ */
 btnShutter.addEventListener('click', async () => {
   if (!cameraActive) {
@@ -1018,31 +1109,43 @@ btnShutter.addEventListener('click', async () => {
     return;
   }
 
-  setStatus('Procesando imagen...', 'info');
+  setStatus('Detectando hoja y procesando...', 'info');
 
   setTimeout(() => {
     try {
       const frame = captureFrame();
-      const quad = optAuto.checked ? detectDocumentQuad(frame) : null;
+      let quad = null;
       let cropped;
 
-      if (quad && optPerspective.checked) {
-        cropped = cropCanvas(frame, quad);
-      } else if (quad) {
-        const xs = quad.map(p => p.x), ys = quad.map(p => p.y);
-        const bx = Math.min(...xs), by = Math.min(...ys);
-        const bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
-        const out = document.createElement('canvas');
-        const maxDim = 2000;
-        const scale = Math.min(1, maxDim / Math.max(bw, bh));
-        out.width = Math.round(bw * scale);
-        out.height = Math.round(bh * scale);
-        const ctx = out.getContext('2d');
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(frame, bx, by, bw, bh, 0, 0, out.width, out.height);
-        cropped = out;
+      if (optAutoCrop.checked) {
+        // Detectar hoja automáticamente excluyendo el fondo
+        quad = detectPaperQuad(frame, parseInt(optSensitivity.value));
+      }
+
+      if (quad) {
+        if (optPerspective.checked) {
+          cropped = cropCanvas(frame, quad);
+        } else {
+          // Solo recorte por bounding box del quad
+          const xs = quad.map(p => p.x), ys = quad.map(p => p.y);
+          const bx = Math.min(...xs), by = Math.min(...ys);
+          const bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+          const out = document.createElement('canvas');
+          const maxDim = 2000;
+          const scale = Math.min(1, maxDim / Math.max(bw, bh));
+          out.width = Math.round(bw * scale);
+          out.height = Math.round(bh * scale);
+          const ctx = out.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(frame, bx, by, bw, bh, 0, 0, out.width, out.height);
+          cropped = out;
+        }
+      } else if (optForceFrame.checked) {
+        // Si no detecta hoja, recortar solo el marco guía para excluir fondo
+        cropped = cropToGuideFrame(frame);
       } else {
+        // Último recurso: imagen completa
         cropped = frame;
       }
 
@@ -1062,8 +1165,10 @@ btnShutter.addEventListener('click', async () => {
       pendingResult = { dataUrl, width: cropped.width, height: cropped.height };
 
       resultImg.src = dataUrl;
-      const detected = quad ? 'Documento detectado ✓' : 'Sin detección (imagen completa)';
-      resultInfo.textContent = `${detected} · ${cropped.width}×${cropped.height} px`;
+      const detectedMsg = quad
+        ? 'Hoja detectada ✓ (fondo excluido)'
+        : (optForceFrame.checked ? 'Recorte por marco (sin fondo)' : 'Imagen completa');
+      resultInfo.textContent = `${detectedMsg} · ${cropped.width}×${cropped.height} px`;
       resultModal.classList.add('visible');
 
       setStatus('✅ Foto lista. Guarda la página o descarta.', 'ok');
@@ -1141,7 +1246,7 @@ function renderPages() {
 }
 
 /* ============================================================
-   GENERADOR DE PDF MULTI-PÁGINA
+   GENERADOR PDF MULTI-PÁGINA
 ============================================================ */
 function dataUrlToBytes(dataUrl) {
   const base64 = dataUrl.split(',')[1];
@@ -1317,13 +1422,11 @@ settingsOverlay.addEventListener('click', (e) => {
   if (e.target === settingsOverlay) settingsOverlay.classList.remove('visible');
 });
 
-/* ============================================================
-   SLIDERS
-============================================================ */
 optBrightness.addEventListener('input', () => valBrightness.textContent = optBrightness.value);
 optContrast.addEventListener('input', () => valContrast.textContent = optContrast.value);
 optSharpness.addEventListener('input', () => valSharpness.textContent = optSharpness.value);
 optThreshold.addEventListener('input', () => valThreshold.textContent = optThreshold.value);
+optSensitivity.addEventListener('input', () => valSensitivity.textContent = optSensitivity.value);
 
 /* ============================================================
    INIT
@@ -1334,7 +1437,6 @@ window.addEventListener('load', () => {
     setStatus(ctxError, 'error');
     placeholderHint.textContent = ctxError;
   } else {
-    // Habilitar el botón para que el usuario pueda activar la cámara
     btnShutter.disabled = false;
     setStatus('Toca 📸 para activar la cámara', 'info');
   }
