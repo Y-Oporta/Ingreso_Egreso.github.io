@@ -1,3625 +1,1295 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>FinControl Pro · Gestión financiera</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        /* ========== TEMAS ========== */
-        :root {
-            --bg-primary: #e8f0ec;
-            --bg-secondary: #ffffff;
-            --bg-card: #ffffff;
-            --bg-input: #f5f9f7;
-            --bg-nav: #eaf1ec;
-            --bg-welcome: linear-gradient(135deg, #1a6a3a 0%, #0d3d22 100%);
-            --border-color: #d0ddd6;
-            --border-light: #e8f0ec;
-            --text-primary: #1a3325;
-            --text-secondary: #4a6b58;
-            --text-light: #7a9a88;
-            --color-main: #1a7a3e;
-            --color-main-hover: #146633;
-            --color-main-light: rgba(26, 122, 62, 0.08);
-            --color-danger: #c0392b;
-            --color-danger-hover: #a93226;
-            --color-danger-light: rgba(192, 57, 43, 0.08);
-            --color-positive: #1a7a3e;
-            --color-negative: #c0392b;
-            --shadow-color: rgba(26, 122, 62, 0.15);
-            --shadow-hover: rgba(26, 122, 62, 0.25);
-            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
-            --shadow-hover-card: 0 6px 24px rgba(0, 0, 0, 0.10);
-            --toast-bg: #ffffff;
-            --modal-bg: #ffffff;
-            --login-bg: #ffffff;
-            --welcome-text: #ffffff;
-            --radius: 12px;
-            --radius-sm: 8px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --safe-top: env(safe-area-inset-top, 0px);
-            --safe-bottom: env(safe-area-inset-bottom, 0px);
-            --safe-left: env(safe-area-inset-left, 0px);
-            --safe-right: env(safe-area-inset-right, 0px);
-            --menu-width: 280px;
-            --z-security: 3000;
-            --z-modal: 1500;
-            --spacing-xs: 0.25rem;
-            --spacing-sm: 0.5rem;
-            --spacing-md: 0.8rem;
-            --spacing-lg: 1.2rem;
-            --spacing-xl: 1.8rem;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-primary: #0f1a24;
-                --bg-secondary: #1a2d3d;
-                --bg-card: #1e3347;
-                --bg-input: #1a2d3d;
-                --bg-nav: #152433;
-                --bg-welcome: linear-gradient(135deg, #1a3a5c 0%, #0a1a2e 100%);
-                --border-color: #2a4a6a;
-                --border-light: #1a3a5a;
-                --text-primary: #d4e8f0;
-                --text-secondary: #8ab4d0;
-                --text-light: #6a8aa0;
-                --color-main: #2a8ab8;
-                --color-main-hover: #1a7aa8;
-                --color-main-light: rgba(42, 138, 184, 0.12);
-                --color-danger: #d06a6a;
-                --color-danger-hover: #b04a4a;
-                --color-danger-light: rgba(208, 106, 106, 0.12);
-                --color-positive: #4a9ad0;
-                --color-negative: #d06a6a;
-                --shadow-color: rgba(42, 138, 184, 0.2);
-                --shadow-hover: rgba(42, 138, 184, 0.35);
-                --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
-                --shadow-hover-card: 0 6px 28px rgba(0, 0, 0, 0.4);
-                --toast-bg: #1e3347;
-                --modal-bg: #1b2d3f;
-                --login-bg: #1b2d3f;
-                --welcome-text: #ffffff;
-            }
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: -apple-system, 'Inter', 'Segoe UI', system-ui, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html {
-            -webkit-text-size-adjust: 100%;
-            -webkit-touch-callout: none;
-        }
-
-        body {
-            background: var(--bg-primary);
-            min-height: 100vh;
-            min-height: -webkit-fill-available;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 0.5rem;
-            padding-top: max(0.5rem, var(--safe-top));
-            padding-bottom: max(0.5rem, var(--safe-bottom));
-            transition: var(--transition);
-            color: var(--text-primary);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            overflow-x: hidden;
-        }
-
-        .app-container {
-            max-width: 1100px;
-            width: 100%;
-            background: var(--bg-secondary);
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-            border: 1px solid var(--border-color);
-            padding: 0.8rem 0.8rem 1rem;
-            transition: var(--transition);
-            animation: fadeIn 0.4s ease;
-            border-radius: var(--radius);
-            position: relative;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        @keyframes fadeIn {
-            0% { opacity: 0; transform: translateY(12px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ========== HEADER ========== */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--border-color);
-            padding: 0 0.2rem 0.6rem;
-            margin-bottom: var(--spacing-md);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .logo i {
-            font-size: 1.4rem;
-            color: var(--color-main);
-        }
-        .logo h1 {
-            font-weight: 700;
-            font-size: 1.1rem;
-            color: var(--text-primary);
-            letter-spacing: -0.3px;
-        }
-        .logo span {
-            font-weight: 400;
-            color: var(--text-secondary);
-            font-size: 0.65rem;
-            margin-left: 2px;
-        }
-
-        .hamburger-btn {
-            background: var(--bg-nav);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 0.4rem 0.7rem;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            -webkit-touch-callout: none;
-            user-select: none;
-            position: relative;
-            z-index: 1001;
-        }
-        .hamburger-btn:active {
-            transform: scale(0.92);
-        }
-        .hamburger-btn span {
-            display: block;
-            width: 22px;
-            height: 2.5px;
-            background: var(--text-primary);
-            border-radius: 4px;
-            transition: var(--transition);
-            transform-origin: center;
-        }
-        .hamburger-btn.active span:nth-child(1) {
-            transform: rotate(45deg) translate(4px, 4px);
-        }
-        .hamburger-btn.active span:nth-child(2) {
-            opacity: 0;
-            transform: scale(0);
-        }
-        .hamburger-btn.active span:nth-child(3) {
-            transform: rotate(-45deg) translate(4px, -4px);
-        }
-
-        .menu-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            height: -webkit-fill-available;
-            background: rgba(0, 0, 0, 0.4);
-            z-index: 1000;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-        }
-        .menu-overlay.open {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .menu-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: var(--menu-width);
-            max-width: 85%;
-            height: 100%;
-            height: -webkit-fill-available;
-            background: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
-            z-index: 1002;
-            transform: translateX(-100%);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            padding: 1.2rem 0.8rem;
-            padding-top: max(1.2rem, var(--safe-top));
-            padding-bottom: max(0.8rem, var(--safe-bottom));
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
-        }
-        .menu-sidebar.open {
-            transform: translateX(0);
-        }
-
-        .menu-sidebar .menu-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 0.8rem;
-            border-bottom: 2px solid var(--border-color);
-            margin-bottom: 1rem;
-        }
-        .menu-sidebar .menu-header .menu-logo {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .menu-sidebar .menu-header .menu-logo i {
-            font-size: 1.4rem;
-            color: var(--color-main);
-        }
-        .menu-sidebar .menu-header .menu-logo h2 {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .menu-sidebar .menu-close {
-            background: none;
-            border: none;
-            font-size: 1.6rem;
-            color: var(--text-light);
-            cursor: pointer;
-            padding: 0.2rem;
-            transition: var(--transition);
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .menu-sidebar .menu-close:active {
-            transform: rotate(90deg);
-        }
-
-        .menu-sidebar .menu-items {
-            display: flex;
-            flex-direction: column;
-            gap: 0.3rem;
-            flex: 1;
-        }
-        .menu-sidebar .menu-items button {
-            background: transparent;
-            border: none;
-            padding: 0.7rem 0.8rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            text-align: left;
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .menu-sidebar .menu-items button i {
-            font-size: 1.1rem;
-            width: 1.6rem;
-            text-align: center;
-            color: var(--text-light);
-            transition: var(--transition);
-        }
-        .menu-sidebar .menu-items button:active {
-            transform: scale(0.96);
-            background: var(--color-main-light);
-        }
-        .menu-sidebar .menu-items button.active {
-            background: var(--color-main-light);
-            color: var(--color-main);
-            font-weight: 600;
-        }
-        .menu-sidebar .menu-items button.active i {
-            color: var(--color-main);
-        }
-
-        .menu-sidebar .menu-footer {
-            border-top: 1px solid var(--border-color);
-            padding-top: 0.8rem;
-            margin-top: 0.5rem;
-        }
-        .menu-sidebar .menu-footer .menu-user {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            padding: 0.2rem 0.6rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .menu-sidebar .menu-footer .menu-user i {
-            color: var(--color-main);
-            font-size: 1rem;
-        }
-
-        .desktop-nav {
-            display: none;
-        }
-
-        /* ========== SECCIONES ========== */
-        .section {
-            display: none;
-            animation: slideUp 0.3s ease;
-        }
-        .section.active {
-            display: block;
-        }
-        @keyframes slideUp {
-            0% { opacity: 0; transform: translateY(8px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        .section-title {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: var(--spacing-sm);
-        }
-
-        /* ========== BOTONES ========== */
-        .btn-primary {
-            background: var(--color-main);
-            color: white;
-            border: none;
-            padding: 0.7rem 1.5rem;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: var(--transition);
-            border-radius: var(--radius-sm);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 2px 8px var(--shadow-color);
-            justify-content: center;
-            -webkit-touch-callout: none;
-            user-select: none;
-            width: 100%;
-        }
-        .btn-primary:active {
-            transform: scale(0.96);
-        }
-        .btn-primary:hover {
-            background: var(--color-main-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 16px var(--shadow-hover);
-        }
-
-        .btn-danger {
-            background: var(--color-danger);
-            color: white;
-            border: none;
-            padding: 0.7rem 1.5rem;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: var(--transition);
-            border-radius: var(--radius-sm);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            justify-content: center;
-            -webkit-touch-callout: none;
-            user-select: none;
-            width: 100%;
-        }
-        .btn-danger:active {
-            transform: scale(0.96);
-        }
-        .btn-danger:hover {
-            background: var(--color-danger-hover);
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background: var(--text-secondary);
-            color: white;
-            border: none;
-            padding: 0.7rem 1.5rem;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: var(--transition);
-            border-radius: var(--radius-sm);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            justify-content: center;
-            -webkit-touch-callout: none;
-            user-select: none;
-            width: 100%;
-        }
-        .btn-secondary:active {
-            transform: scale(0.96);
-        }
-        .btn-secondary:hover {
-            opacity: 0.85;
-            transform: translateY(-1px);
-        }
-
-        .btn-sm {
-            padding: 0.35rem 0.9rem;
-            font-size: 0.75rem;
-            width: auto;
-        }
-
-        .btn-registro-principal {
-            background: var(--color-main);
-            color: white;
-            border: none;
-            padding: 1.2rem 2.5rem;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            box-shadow: 0 4px 20px var(--shadow-color);
-            border: 1px solid var(--color-main-hover);
-            border-radius: var(--radius);
-            width: 100%;
-            max-width: 360px;
-            margin: 0 auto;
-            position: relative;
-            overflow: hidden;
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .btn-registro-principal::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.12);
-            transition: all 0.6s ease;
-            transform: translate(-50%, -50%);
-        }
-        .btn-registro-principal:active::before {
-            width: 400px;
-            height: 400px;
-        }
-        .btn-registro-principal:active {
-            transform: scale(0.97);
-        }
-        .btn-registro-principal:hover {
-            background: var(--color-main-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 32px var(--shadow-hover);
-        }
-        .btn-registro-principal i {
-            font-size: 1.3rem;
-            transition: transform 0.4s ease;
-        }
-        .btn-registro-principal:hover i {
-            transform: rotate(90deg);
-        }
-
-        .btn-add-modal {
-            background: var(--color-main);
-            color: white;
-            border: none;
-            padding: 0.8rem 1.5rem;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: var(--transition);
-            border: 1px solid var(--color-main-hover);
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            border-radius: var(--radius-sm);
-            position: relative;
-            overflow: hidden;
-            -webkit-touch-callout: none;
-            user-select: none;
-            margin-top: var(--spacing-sm);
-        }
-        .btn-add-modal::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
-            transition: all 0.6s ease;
-            transform: translate(-50%, -50%);
-        }
-        .btn-add-modal:active::before {
-            width: 500px;
-            height: 500px;
-        }
-        .btn-add-modal:active {
-            transform: scale(0.97);
-        }
-        .btn-add-modal:hover {
-            background: var(--color-main-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 16px var(--shadow-hover);
-        }
-        .btn-add-modal.egreso-btn {
-            background: var(--color-danger);
-            border-color: var(--color-danger-hover);
-        }
-        .btn-add-modal.egreso-btn:hover {
-            background: var(--color-danger-hover);
-        }
-
-        .btn-volver {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-            padding: 0.4rem 1.2rem;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            -webkit-touch-callout: none;
-            user-select: none;
-            margin-top: var(--spacing-sm);
-        }
-        .btn-volver:active {
-            transform: scale(0.96);
-        }
-        .btn-volver:hover {
-            background: var(--bg-nav);
-            border-color: var(--text-secondary);
-        }
-
-        .btn-cerrar-sesion {
-            background: transparent;
-            border: 1.5px solid var(--border-color);
-            color: var(--text-secondary);
-            padding: 0.6rem 1.2rem;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            justify-content: center;
-            -webkit-touch-callout: none;
-            user-select: none;
-            margin-top: var(--spacing-sm);
-        }
-        .btn-cerrar-sesion:active {
-            transform: scale(0.97);
-        }
-        .btn-cerrar-sesion:hover {
-            background: var(--color-danger);
-            color: white;
-            border-color: var(--color-danger);
-        }
-
-        /* ========== MODALES ========== */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            height: -webkit-fill-available;
-            background: rgba(0, 0, 0, 0.5);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: var(--z-modal);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            animation: modalFade 0.3s ease;
-            padding: 1rem;
-            padding-top: max(1rem, var(--safe-top));
-            padding-bottom: max(1rem, var(--safe-bottom));
-        }
-        .modal-overlay.open {
-            display: flex;
-        }
-        @keyframes modalFade {
-            0% { opacity: 0; }
-            100% { opacity: 1; }
-        }
-
-        .modal-box {
-            background: var(--modal-bg);
-            max-width: 480px;
-            width: 100%;
-            padding: 1.5rem 1.5rem 1.8rem;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-            animation: modalSlide 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            border-radius: var(--radius);
-            max-height: 90vh;
-            max-height: -webkit-fill-available;
-            overflow-y: auto;
-            color: var(--text-primary);
-            -webkit-overflow-scrolling: touch;
-        }
-        @keyframes modalSlide {
-            0% { opacity: 0; transform: scale(0.95) translateY(-10px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--border-light);
-            padding-bottom: 0.7rem;
-            margin-bottom: 1.2rem;
-        }
-        .modal-header h2 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-        .modal-close {
-            background: none;
-            border: none;
-            font-size: 1.6rem;
-            color: var(--text-light);
-            cursor: pointer;
-            padding: 0 0.2rem;
-            transition: var(--transition);
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .modal-close:active {
-            transform: rotate(90deg);
-        }
-        .modal-close:hover {
-            color: var(--text-primary);
-        }
-
-        /* ========== MODAL REGISTRO ========== */
-        .registro-tipo-selector {
-            display: flex;
-            gap: 0.8rem;
-            margin-bottom: var(--spacing-lg);
-        }
-        .registro-tipo-selector button {
-            flex: 1;
-            padding: 0.8rem 0.5rem;
-            border: 2px solid var(--border-color);
-            background: var(--bg-input);
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            border-radius: var(--radius-sm);
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .registro-tipo-selector button:active {
-            transform: scale(0.96);
-        }
-        .registro-tipo-selector button:hover {
-            background: var(--color-main-light);
-        }
-        .registro-tipo-selector button.selected {
-            border-color: var(--color-main);
-            background: var(--color-main-light);
-            border-width: 2px;
-        }
-        .registro-tipo-selector button.selected.egreso-selected {
-            border-color: var(--color-danger);
-            background: var(--color-danger-light);
-        }
-
-        .registro-volver-container {
-            display: flex;
-            justify-content: flex-start;
-            margin-top: var(--spacing-xs);
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .form-registro {
-            display: flex;
-            flex-direction: column;
-            gap: var(--spacing-md);
-        }
-        .form-row {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .form-row label {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
-        .form-row input,
-        .form-row select {
-            padding: 0.7rem 0.9rem;
-            border: 1px solid var(--border-color);
-            font-size: 0.9rem;
-            background: var(--bg-input);
-            transition: var(--transition);
-            border-radius: var(--radius-sm);
-            width: 100%;
-            color: var(--text-primary);
-            -webkit-appearance: none;
-            appearance: none;
-            -webkit-touch-callout: none;
-        }
-        .form-row input:focus,
-        .form-row select:focus {
-            outline: none;
-            border-color: var(--color-main);
-            background: var(--bg-secondary);
-            box-shadow: 0 0 0 3px var(--color-main-light);
-        }
-
-        /* ========== MODAL SEGURIDAD ========== */
-        .modal-security {
-            z-index: var(--z-security) !important;
-        }
-        .modal-security .modal-box {
-            max-width: 400px;
-        }
-        .security-form {
-            display: flex;
-            flex-direction: column;
-            gap: var(--spacing-md);
-        }
-        .security-form .form-row input {
-            padding: 0.8rem 1rem;
-            font-size: 1rem;
-            text-align: center;
-            letter-spacing: 4px;
-        }
-        .security-form .security-message {
-            text-align: center;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            margin-bottom: var(--spacing-xs);
-        }
-        .security-buttons-row {
-            display: flex;
-            gap: 0.8rem;
-            margin-top: var(--spacing-sm);
-        }
-        .security-buttons-row button {
-            flex: 1;
-            padding: 0.7rem;
-            border: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            border-radius: var(--radius-sm);
-            transition: var(--transition);
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .security-buttons-row button:active {
-            transform: scale(0.96);
-        }
-        .btn-security-confirm {
-            background: var(--color-main);
-            color: white;
-        }
-        .btn-security-confirm:hover {
-            background: var(--color-main-hover);
-        }
-        .btn-security-cancel {
-            background: var(--bg-nav);
-            color: var(--text-secondary);
-        }
-        .btn-security-cancel:hover {
-            background: var(--border-color);
-        }
-
-        /* ========== TABLA ========== */
-        .table-wrapper {
-            background: var(--bg-card);
-            border-radius: var(--radius);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-            margin-top: var(--spacing-sm);
-            box-shadow: var(--shadow-card);
-        }
-
-        .table-wrapper.desktop-table {
-            display: none;
-        }
-        .table-wrapper.mobile-table {
-            display: block;
-        }
-
-        .table-header {
-            display: grid;
-            grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.6fr;
-            background: var(--bg-nav);
-            padding: 0.6rem 0.8rem;
-            font-size: 0.6rem;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            border-bottom: 1px solid var(--border-color);
-        }
-        .table-header span {
-            padding: 0 0.15rem;
-        }
-
-        .table-body {
-            max-height: 400px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .table-body::-webkit-scrollbar {
-            width: 3px;
-        }
-        .table-body::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 4px;
-        }
-
-        .table-row {
-            display: grid;
-            grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 0.6fr;
-            padding: 0.5rem 0.8rem;
-            border-bottom: 1px solid var(--border-light);
-            align-items: center;
-            font-size: 0.8rem;
-            transition: var(--transition);
-            background: var(--bg-card);
-            min-height: 44px;
-        }
-        .table-row:last-child {
-            border-bottom: none;
-        }
-        .table-row:active {
-            background: var(--color-main-light);
-        }
-        .table-row.ingreso-row {
-            border-left: 3px solid var(--color-positive);
-        }
-        .table-row.egreso-row {
-            border-left: 3px solid var(--color-negative);
-        }
-
-        .table-row .td-concepto {
-            font-weight: 600;
-            color: var(--text-primary);
-            word-break: break-word;
-        }
-        .table-row .td-monto {
-            font-weight: 600;
-        }
-        .table-row .td-monto.ingreso {
-            color: var(--color-positive);
-        }
-        .table-row .td-monto.egreso {
-            color: var(--color-negative);
-        }
-        .table-row .td-categoria .badge {
-            font-size: 0.6rem;
-            padding: 0.15rem 0.5rem;
-        }
-        .table-row .td-pago {
-            font-size: 0.7rem;
-            color: var(--text-secondary);
-        }
-        .table-row .td-tipo .badge {
-            font-size: 0.6rem;
-            padding: 0.15rem 0.5rem;
-        }
-        .table-row .td-accion {
-            text-align: center;
-        }
-
-        .badge {
-            background: var(--bg-nav);
-            padding: 0.15rem 0.6rem;
-            font-size: 0.6rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            display: inline-block;
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            transition: var(--transition);
-        }
-        .badge.egreso {
-            background: var(--color-danger-light);
-            color: var(--color-danger);
-            border-color: rgba(192, 57, 43, 0.2);
-        }
-        .badge.ingreso {
-            background: var(--color-main-light);
-            color: var(--color-positive);
-            border-color: rgba(26, 122, 62, 0.2);
-        }
-
-        .delete-btn {
-            background: none;
-            border: none;
-            color: var(--text-light);
-            padding: 0.25rem 0.5rem;
-            font-size: 0.75rem;
-            cursor: pointer;
-            transition: var(--transition);
-            border-radius: var(--radius-sm);
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .delete-btn:active {
-            transform: scale(0.9);
-        }
-        .delete-btn:hover {
-            background: var(--color-danger-light);
-            color: var(--color-danger);
-        }
-
-        /* ========== TARJETAS MÓVIL ========== */
-        .mobile-card-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            padding: 0.5rem;
-        }
-        .mobile-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 0.7rem 0.9rem;
-            border-radius: var(--radius-sm);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: var(--transition);
-            border-left: 4px solid var(--color-positive);
-            box-shadow: var(--shadow-card);
-            min-height: 60px;
-        }
-        .mobile-card.egreso-card {
-            border-left-color: var(--color-negative);
-        }
-        .mobile-card:active {
-            transform: scale(0.99);
-        }
-        .mobile-card .card-info {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            flex: 1;
-            min-width: 0;
-        }
-        .mobile-card .card-concepto {
-            font-weight: 600;
-            color: var(--text-primary);
-            font-size: 0.85rem;
-            word-break: break-word;
-        }
-        .mobile-card .card-monto {
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        .mobile-card .card-monto.ingreso {
-            color: var(--color-positive);
-        }
-        .mobile-card .card-monto.egreso {
-            color: var(--color-negative);
-        }
-        .mobile-card .card-badges {
-            display: flex;
-            gap: 4px;
-            flex-wrap: wrap;
-            margin-top: 3px;
-        }
-        .mobile-card .card-badges .badge {
-            font-size: 0.55rem;
-            padding: 0.1rem 0.4rem;
-        }
-        .btn-ver-detalle {
-            background: var(--color-main);
-            color: white;
-            border: none;
-            padding: 0.35rem 0.7rem;
-            font-size: 0.65rem;
-            cursor: pointer;
-            transition: var(--transition);
-            border-radius: var(--radius-sm);
-            font-weight: 500;
-            white-space: nowrap;
-            flex-shrink: 0;
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .btn-ver-detalle:active {
-            transform: scale(0.95);
-        }
-        .btn-ver-detalle:hover {
-            background: var(--color-main-hover);
-        }
-
-        /* ========== DETALLE ========== */
-        .modal-detalle .modal-box {
-            max-width: 400px;
-        }
-        .detalle-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.4rem 0;
-            border-bottom: 1px solid var(--border-light);
-            font-size: 0.85rem;
-        }
-        .detalle-item:last-child {
-            border-bottom: none;
-        }
-        .detalle-item .label {
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-        .detalle-item .value {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-        .detalle-item .value.ingreso {
-            color: var(--color-positive);
-        }
-        .detalle-item .value.egreso {
-            color: var(--color-negative);
-        }
-        .detalle-actions {
-            display: flex;
-            gap: 0.8rem;
-            margin-top: var(--spacing-lg);
-            justify-content: flex-end;
-            flex-wrap: wrap;
-        }
-        .detalle-actions button {
-            padding: 0.4rem 1.2rem;
-            border: none;
-            font-weight: 500;
-            cursor: pointer;
-            transition: var(--transition);
-            border-radius: var(--radius-sm);
-            font-size: 0.85rem;
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .detalle-actions button:active {
-            transform: scale(0.95);
-        }
-        .btn-eliminar-detalle {
-            background: var(--color-danger);
-            color: white;
-        }
-        .btn-eliminar-detalle:hover {
-            background: var(--color-danger-hover);
-        }
-        .btn-cerrar-detalle {
-            background: var(--bg-nav);
-            color: var(--text-primary);
-        }
-        .btn-cerrar-detalle:hover {
-            opacity: 0.85;
-        }
-
-        /* ========== PERFIL ========== */
-        .profile-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: var(--spacing-lg);
-        }
-        .profile-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 1.2rem 1.2rem 1.5rem;
-            border-radius: var(--radius);
-            transition: var(--transition);
-            box-shadow: var(--shadow-card);
-        }
-        .profile-card:hover {
-            box-shadow: var(--shadow-hover-card);
-        }
-        .profile-card h3 {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-secondary);
-            margin-bottom: var(--spacing-md);
-            border-bottom: 1px solid var(--border-light);
-            padding-bottom: 0.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .profile-card h3 .btn-edit-profile {
-            background: var(--color-main);
-            color: white;
-            border: none;
-            padding: 0.15rem 0.6rem;
-            font-size: 0.65rem;
-            cursor: pointer;
-            border-radius: var(--radius-sm);
-            font-weight: 500;
-            transition: var(--transition);
-            -webkit-touch-callout: none;
-            user-select: none;
-        }
-        .profile-card h3 .btn-edit-profile:active {
-            transform: scale(0.95);
-        }
-        .profile-card h3 .btn-edit-profile:hover {
-            background: var(--color-main-hover);
-        }
-        .profile-field {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.35rem 0;
-            border-bottom: 1px solid var(--border-light);
-            font-size: 0.85rem;
-        }
-        .profile-field:last-child {
-            border-bottom: none;
-        }
-        .profile-field .label {
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-        .profile-field .value {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-        .profile-field .value.positive {
-            color: var(--color-positive);
-        }
-        .profile-field .value.negative {
-            color: var(--color-negative);
-        }
-
-        .profile-actions {
-            margin-top: var(--spacing-md);
-            padding-top: var(--spacing-md);
-            border-top: 1px solid var(--border-light);
-            display: flex;
-            flex-direction: column;
-            gap: var(--spacing-sm);
-        }
-
-        .security-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
-        .security-buttons .btn-sm {
-            flex: 1;
-            min-width: 80px;
-        }
-
-        /* ========== DASHBOARD ========== */
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.6rem;
-            margin-bottom: var(--spacing-lg);
-        }
-        .stat-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 0.8rem 0.9rem;
-            border-radius: var(--radius);
-            transition: var(--transition);
-            box-shadow: var(--shadow-card);
-            position: relative;
-            overflow: hidden;
-        }
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: var(--color-main);
-            transition: height 0.3s ease;
-        }
-        .stat-card:active {
-            transform: scale(0.98);
-        }
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover-card);
-        }
-        .stat-card:hover::before {
-            height: 4px;
-        }
-        .stat-card.egreso-card::before {
-            background: var(--color-danger);
-        }
-        .stat-card .stat-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-        .stat-card .stat-icon {
-            font-size: 1.2rem;
-            color: var(--color-main);
-            opacity: 0.6;
-        }
-        .stat-card.egreso-card .stat-icon {
-            color: var(--color-danger);
-        }
-        .stat-card .stat-label {
-            font-size: 0.55rem;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-        .stat-card .stat-value {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-top: 0.05rem;
-        }
-        .stat-card .stat-value.positive {
-            color: var(--color-positive);
-        }
-        .stat-card .stat-value.negative {
-            color: var(--color-negative);
-        }
-        .stat-card .stat-sub {
-            font-size: 0.55rem;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
-        .dashboard-grid .stat-card:first-child {
-            grid-column: 1 / -1;
-        }
-
-        .detail-section {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 0.8rem;
-            margin-top: var(--spacing-md);
-        }
-        .detail-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 0.8rem 1rem;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-card);
-        }
-        .detail-box h4 {
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-        .detail-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.25rem 0;
-            border-bottom: 1px solid var(--border-light);
-            font-size: 0.8rem;
-        }
-        .detail-item:last-child {
-            border-bottom: none;
-        }
-        .detail-item .label {
-            color: var(--text-secondary);
-        }
-        .detail-item .value {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-        .progress-bar {
-            width: 100%;
-            height: 4px;
-            background: var(--border-light);
-            margin-top: 0.15rem;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-        .progress-bar .fill {
-            height: 100%;
-            background: var(--color-main);
-            transition: width 0.8s ease;
-            border-radius: 4px;
-        }
-        .progress-bar .fill.egreso-fill {
-            background: var(--color-danger);
-        }
-
-        .conversion-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.6rem;
-            margin-top: 0.3rem;
-        }
-        .conversion-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 0.6rem 0.8rem;
-            border-radius: var(--radius-sm);
-            text-align: center;
-            box-shadow: var(--shadow-card);
-        }
-        .conversion-card .conv-label {
-            font-size: 0.55rem;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            font-weight: 600;
-            letter-spacing: 0.3px;
-        }
-        .conversion-card .conv-value {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-top: 2px;
-        }
-
-        .info-banner {
-            margin-top: var(--spacing-md);
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 0.6rem 1rem;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            border-radius: var(--radius-sm);
-            font-size: 0.75rem;
-            box-shadow: var(--shadow-card);
-        }
-        .info-banner i {
-            color: var(--color-main);
-            font-size: 1rem;
-        }
-
-        /* ========== LOGIN ========== */
-        .login-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            height: -webkit-fill-available;
-            background: rgba(0, 0, 0, 0.6);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            padding: 1rem;
-            padding-top: max(1rem, var(--safe-top));
-            padding-bottom: max(1rem, var(--safe-bottom));
-        }
-        .login-overlay.open {
-            display: flex;
-        }
-        .login-box {
-            background: var(--login-bg);
-            padding: 2rem 1.5rem;
-            max-width: 380px;
-            width: 100%;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-            border-radius: var(--radius);
-            animation: modalSlide 0.3s ease;
-            color: var(--text-primary);
-        }
-        .login-box h2 {
-            text-align: center;
-            color: var(--text-primary);
-            margin-bottom: 0.3rem;
-            font-size: 1.3rem;
-        }
-        .login-box p {
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-            margin-bottom: var(--spacing-lg);
-        }
-        .login-box .form-row {
-            margin-bottom: var(--spacing-md);
-        }
-        .login-box .form-row input {
-            padding: 0.7rem 0.9rem;
-            background: var(--bg-input);
-            color: var(--text-primary);
-            border-color: var(--border-color);
-            font-size: 0.95rem;
-        }
-        .btn-login {
-            width: 100%;
-            padding: 0.8rem;
-            background: var(--color-main);
-            color: white;
-            border: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            border-radius: var(--radius-sm);
-            transition: var(--transition);
-            -webkit-touch-callout: none;
-            user-select: none;
-            margin-top: var(--spacing-sm);
-        }
-        .btn-login:active {
-            transform: scale(0.97);
-        }
-        .btn-login:hover {
-            background: var(--color-main-hover);
-            transform: translateY(-1px);
-        }
-        .login-toggle {
-            text-align: center;
-            margin-top: var(--spacing-md);
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-        .login-toggle a {
-            color: var(--color-main);
-            cursor: pointer;
-            font-weight: 600;
-        }
-        .login-toggle a:hover {
-            text-decoration: underline;
-        }
-
-        /* ========== BIENVENIDA ========== */
-        .welcome-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: var(--bg-welcome);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            animation: welcomeFadeIn 0.6s ease;
-            flex-direction: column;
-            padding: 1.5rem;
-            padding-top: max(1.5rem, var(--safe-top));
-            padding-bottom: max(1.5rem, var(--safe-bottom));
-        }
-        .welcome-screen.show {
-            display: flex;
-        }
-        .welcome-screen.hidden {
-            animation: welcomeFadeOut 0.5s ease forwards;
-        }
-        @keyframes welcomeFadeIn {
-            0% { opacity: 0; transform: scale(0.95); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-        @keyframes welcomeFadeOut {
-            0% { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(1.05); }
-        }
-        .welcome-content {
-            text-align: center;
-            color: var(--welcome-text);
-            max-width: 400px;
-        }
-        .welcome-content .welcome-icon {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%,
-            100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-        .welcome-content h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 0.3rem;
-            letter-spacing: -0.3px;
-        }
-        .welcome-content .welcome-sub {
-            font-size: 1rem;
-            opacity: 0.9;
-            margin-bottom: 0.2rem;
-        }
-        .welcome-content .welcome-user {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin: 0.3rem 0;
-        }
-        .welcome-content .welcome-time {
-            font-size: 0.85rem;
-            opacity: 0.8;
-            margin-top: 0.3rem;
-        }
-        .welcome-content .welcome-loading {
-            margin-top: 1.2rem;
-            display: flex;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-        .welcome-content .welcome-loading span {
-            width: 10px;
-            height: 10px;
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            animation: dotPulse 1.4s ease-in-out infinite both;
-        }
-        .welcome-content .welcome-loading span:nth-child(1) { animation-delay: -0.32s; }
-        .welcome-content .welcome-loading span:nth-child(2) { animation-delay: -0.16s; }
-        .welcome-content .welcome-loading span:nth-child(3) { animation-delay: 0s; }
-        @keyframes dotPulse {
-            0%,
-            80%,
-            100% { transform: scale(0.6); opacity: 0.3; }
-            40% { transform: scale(1); opacity: 1; }
-        }
-
-        /* ========== TOAST ========== */
-        .toast-container {
-            position: fixed;
-            bottom: 20px;
-            bottom: max(20px, var(--safe-bottom));
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            max-width: 400px;
-            width: 92%;
-            z-index: 4000;
-            pointer-events: none;
-        }
-        .toast {
-            background: var(--toast-bg);
-            border: 1px solid var(--border-color);
-            padding: 0.7rem 1.2rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10);
-            color: var(--text-primary);
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            animation: slideIn 0.3s ease;
-            border-radius: var(--radius-sm);
-            position: relative;
-            overflow: hidden;
-            font-size: 0.85rem;
-            pointer-events: auto;
-        }
-        .toast::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-        }
-        .toast.success::before {
-            background: var(--color-positive);
-        }
-        .toast.warning::before {
-            background: var(--color-danger);
-        }
-        .toast i {
-            font-size: 1.1rem;
-        }
-        .toast i.success {
-            color: var(--color-positive);
-        }
-        .toast i.warning {
-            color: var(--color-danger);
-        }
-        .toast-out {
-            animation: slideOut 0.3s ease-in forwards;
-        }
-        @keyframes slideIn {
-            0% { opacity: 0; transform: translateY(20px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideOut {
-            0% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(20px); }
-        }
-
-        .capital-row {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            padding: 0.3rem 0;
-            border-bottom: 1px solid var(--border-light);
-        }
-        .capital-row:last-child {
-            border-bottom: none;
-        }
-        .capital-row .capital-label {
-            font-size: 0.65rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-        .capital-row .capital-value {
-            font-weight: 600;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-        }
-
-        .btn-central-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 160px;
-            padding: 0.5rem;
-        }
-
-        .separator {
-            height: 1px;
-            background: var(--border-light);
-            margin: var(--spacing-lg) 0;
-        }
-
-        /* ========== RESPONSIVE ========== */
-        @media (min-width: 600px) {
-            body {
-                padding: 1rem;
-                padding-top: max(1rem, var(--safe-top));
-                padding-bottom: max(1rem, var(--safe-bottom));
-            }
-            .app-container {
-                padding: 1.2rem 1.5rem 1.8rem;
-            }
-            .header {
-                padding-bottom: 0.8rem;
-                margin-bottom: 0.8rem;
-            }
-            .hamburger-btn {
-                display: none;
-            }
-            .menu-overlay {
-                display: none !important;
-            }
-            .menu-sidebar {
-                display: none !important;
-            }
-
-            .desktop-nav {
-                display: flex !important;
-                gap: 0.3rem;
-                background: var(--bg-nav);
-                padding: 0.25rem;
-                border: 1px solid var(--border-color);
-                border-radius: var(--radius-sm);
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                flex-wrap: nowrap;
-            }
-            .desktop-nav button {
-                background: transparent;
-                border: none;
-                padding: 0.5rem 1rem;
-                font-weight: 500;
-                font-size: 0.8rem;
-                color: var(--text-secondary);
-                cursor: pointer;
-                transition: var(--transition);
-                border-radius: 6px;
-                white-space: nowrap;
-                flex-shrink: 0;
-                -webkit-touch-callout: none;
-                user-select: none;
-            }
-            .desktop-nav button i {
-                margin-right: 5px;
-            }
-            .desktop-nav button.active {
-                background: var(--bg-secondary);
-                border: 1px solid var(--border-color);
-                font-weight: 600;
-                color: var(--color-main);
-                box-shadow: var(--shadow-card);
-            }
-            .desktop-nav button:hover:not(.active) {
-                background: var(--color-main-light);
-            }
-
-            .dashboard-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-            .dashboard-grid .stat-card:first-child {
-                grid-column: span 1;
-            }
-            .detail-section {
-                grid-template-columns: 1fr 1fr;
-            }
-            .profile-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .table-wrapper.desktop-table {
-                display: block;
-            }
-            .table-wrapper.mobile-table {
-                display: none;
-            }
-            .btn-registro-principal {
-                padding: 1.4rem 3rem;
-                font-size: 1.2rem;
-                max-width: 400px;
-            }
-            .modal-box {
-                padding: 2rem 2.2rem 2.2rem;
-            }
-            .login-box {
-                padding: 2.5rem 2.8rem;
-            }
-            .welcome-content .welcome-icon {
-                font-size: 4.5rem;
-            }
-            .welcome-content h1 {
-                font-size: 2.5rem;
-            }
-            .btn-primary,
-            .btn-danger,
-            .btn-secondary {
-                width: auto;
-            }
-            .btn-cerrar-sesion {
-                width: auto;
-            }
-            .security-buttons .btn-sm {
-                width: auto;
-            }
-        }
-
-        @media (max-width: 599px) {
-            .app-container {
-                padding: 0.5rem 0.5rem 0.8rem;
-            }
-            .header {
-                padding-bottom: 0.4rem;
-                margin-bottom: 0.4rem;
-            }
-            .desktop-nav {
-                display: none !important;
-            }
-            .logo h1 {
-                font-size: 0.95rem;
-            }
-            .logo i {
-                font-size: 1.2rem;
-            }
-            .hamburger-btn {
-                padding: 0.35rem 0.6rem;
-            }
-            .hamburger-btn span {
-                width: 18px;
-                height: 2px;
-            }
-            .stat-card .stat-value {
-                font-size: 0.9rem;
-            }
-            .stat-card {
-                padding: 0.6rem 0.7rem;
-            }
-            .conversion-card .conv-value {
-                font-size: 0.85rem;
-            }
-            .modal-box {
-                padding: 0.8rem 0.8rem 1rem;
-            }
-            .login-box {
-                padding: 1.5rem 1.2rem;
-            }
-            .welcome-content h1 {
-                font-size: 1.5rem;
-            }
-            .welcome-content .welcome-user {
-                font-size: 1.1rem;
-            }
-            .welcome-content .welcome-icon {
-                font-size: 2.8rem;
-            }
-            .toast-container {
-                max-width: 95%;
-                bottom: 12px;
-                bottom: max(12px, var(--safe-bottom));
-            }
-            .table-wrapper.desktop-table {
-                display: none;
-            }
-            .table-wrapper.mobile-table {
-                display: block;
-            }
-            .dashboard-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .dashboard-grid .stat-card:first-child {
-                grid-column: 1 / -1;
-            }
-            .profile-grid {
-                grid-template-columns: 1fr;
-            }
-            .detail-section {
-                grid-template-columns: 1fr;
-            }
-            .security-buttons {
-                flex-direction: column;
-            }
-            .security-buttons .btn-sm {
-                width: 100%;
-            }
-            .btn-registro-principal {
-                padding: 0.9rem 1.5rem;
-                font-size: 0.95rem;
-                max-width: 100%;
-            }
-            .registro-tipo-selector {
-                flex-direction: column;
-            }
-        }
-
-        @media (min-width: 600px) {
-            .table-wrapper.mobile-table {
-                display: none;
-            }
-        }
-
-        @supports (padding: max(0px)) {
-            .app-container {
-                padding-left: max(0.8rem, var(--safe-left));
-                padding-right: max(0.8rem, var(--safe-right));
-            }
-            .menu-sidebar {
-                padding-left: max(0.8rem, var(--safe-left));
-                padding-right: max(0.8rem, var(--safe-right));
-            }
-        }
-
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--bg-primary);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--text-light);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>📷 Escáner a PDF</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --border: #334155;
+    --accent: #38bdf8; --accent2: #22c55e; --warn: #f59e0b;
+    --danger: #ef4444; --text: #e2e8f0; --muted: #94a3b8;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  body {
+    display: flex; flex-direction: column;
+    min-height: 100dvh;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+
+  /* ---------- HEADER ---------- */
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .app-header h1 {
+    font-size: 1rem; margin: 0; color: var(--accent);
+    font-weight: 700; letter-spacing: .3px;
+  }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px;
+    width: 38px; height: 38px; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(.95); }
+
+  /* ---------- MAIN SCANNER AREA ---------- */
+  .scanner {
+    position: relative;
+    flex: 1 1 auto;
+    background: #000;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0;
+  }
+  .scanner video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #000;
+  }
+  .scanner .placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--muted); text-align: center; padding: 20px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .scanner .placeholder .big { font-size: 48px; margin-bottom: 10px; }
+
+  /* Guías de encuadre */
+  .guides {
+    position: absolute; inset: 0; pointer-events: none;
+    display: none;
+  }
+  .guides.active { display: block; }
+  .guides .corner {
+    position: absolute; width: 34px; height: 34px;
+    border: 3px solid rgba(56,189,248,.9);
+  }
+  .guides .corner.tl { top: 8%; left: 8%; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+  .guides .corner.tr { top: 8%; right: 8%; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+  .guides .corner.bl { bottom: 8%; left: 8%; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+  .guides .corner.br { bottom: 8%; right: 8%; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+  .guides .hint {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(2,6,23,.75); color: var(--accent);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+
+  /* Botones flotantes sobre el video */
+  .floating-controls {
+    position: absolute; left: 0; right: 0; bottom: 16px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 24px; padding: 0 16px;
+    pointer-events: none;
+  }
+  .floating-controls > * { pointer-events: auto; }
+  .fab {
+    border: none; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,.5);
+    transition: transform .1s;
+  }
+  .fab:active { transform: scale(.92); }
+  .fab-shutter {
+    width: 76px; height: 76px;
+    background: #fff;
+    border: 5px solid rgba(56,189,248,.9);
+    font-size: 28px; color: #0f172a;
+  }
+  .fab-shutter:disabled { opacity: .35; }
+  .fab-mini {
+    width: 48px; height: 48px;
+    background: rgba(30,41,59,.9);
+    color: #fff; font-size: 20px;
+    border: 1px solid var(--border);
+  }
+  .fab-mini:disabled { opacity: .35; }
+
+  /* ---------- PREVIEW / PÁGINAS ---------- */
+  .pages-strip {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+    display: none;
+    flex-shrink: 0;
+    max-height: 120px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .pages-strip.visible { display: flex; }
+  .page-thumb {
+    position: relative; flex-shrink: 0;
+    width: 70px; height: 94px;
+    background: #020617; border: 2px solid var(--border);
+    border-radius: 6px; overflow: hidden;
+  }
+  .page-thumb.selected { border-color: var(--accent); }
+  .page-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .page-thumb .num {
+    position: absolute; bottom: 2px; left: 2px;
+    background: rgba(2,6,23,.85); color: var(--accent);
+    font-size: 10px; font-weight: 700; padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .page-thumb .remove {
+    position: absolute; top: 2px; right: 2px;
+    background: rgba(239,68,68,.95); color: #fff;
+    border: none; border-radius: 50%;
+    width: 20px; height: 20px; font-size: 12px;
+    line-height: 1; padding: 0; cursor: pointer;
+  }
+
+  /* ---------- STATUS BAR ---------- */
+  .status-bar {
+    padding: 8px 14px;
+    font-size: 12px; line-height: 1.4;
+    background: #020617;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+    min-height: 34px;
+    display: flex; align-items: center;
+  }
+  .status-bar.error { color: #fca5a5; }
+  .status-bar.ok    { color: #86efac; }
+  .status-bar.info  { color: #7dd3fc; }
+
+  /* ---------- SETTINGS MODAL ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(2,6,23,.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    z-index: 100;
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    width: 100%;
+    max-height: 88vh;
+    background: var(--panel);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 16px 16px calc(16px + var(--safe-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    animation: slideUp .22s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: .6; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-header h2 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+  .modal-close {
+    background: transparent; border: none; color: var(--text);
+    font-size: 24px; cursor: pointer; width: 36px; height: 36px;
+    border-radius: 50%;
+  }
+  .modal-close:active { background: rgba(255,255,255,.08); }
+
+  .setting-group {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-group:last-child { border-bottom: none; }
+  .setting-group h3 {
+    margin: 0 0 10px; font-size: 13px;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: .5px; font-weight: 700;
+  }
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; gap: 10px;
+  }
+  .setting-row label {
+    font-size: 14px; color: var(--text);
+    flex: 1;
+  }
+  .setting-row input[type="checkbox"] {
+    width: 22px; height: 22px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .setting-row select {
+    background: #020617; color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px; font-size: 14px;
+    flex: 1; max-width: 60%;
+  }
+  .slider-row { margin-bottom: 12px; }
+  .slider-row .slider-label {
+    display: flex; justify-content: space-between;
+    font-size: 13px; color: var(--muted); margin-bottom: 4px;
+  }
+  .slider-row .slider-label strong { color: var(--accent); }
+  .slider-row input[type="range"] {
+    width: 100%; accent-color: var(--accent);
+    height: 28px;
+  }
+
+  .modal-actions {
+    display: flex; gap: 10px; margin-top: 16px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-success { background: var(--accent2); color: #0f172a; }
+  .btn-warn    { background: var(--warn); color: #0f172a; }
+  .btn-secondary { background: #475569; color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+
+  /* ---------- PREVIEW RESULT MODAL ---------- */
+  .result-modal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.92);
+    z-index: 150;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .result-modal.visible { display: flex; }
+  .result-modal img {
+    max-width: 100%; max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 2px solid var(--accent);
+    background: #fff;
+  }
+  .result-modal .info {
+    color: var(--text); font-size: 13px;
+    margin-top: 10px; text-align: center;
+    max-width: 90%;
+  }
+  .result-modal .actions {
+    display: flex; gap: 10px; margin-top: 14px; width: 100%; max-width: 400px;
+  }
+
+  /* ---------- DESKTOP ADAPTATION ---------- */
+  @media (min-width: 900px) {
+    body {
+      padding: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app-shell {
+      width: 100%; max-width: 900px;
+      height: calc(100dvh - 32px);
+      max-height: 820px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      display: flex; flex-direction: column;
+      background: var(--panel);
+    }
+    .app-header { border-radius: 18px 18px 0 0; }
+    .floating-controls { bottom: 24px; }
+    .fab-shutter { width: 84px; height: 84px; font-size: 30px; }
+    .fab-mini { width: 54px; height: 54px; font-size: 22px; }
+  }
+
+  /* Móvil: app-shell ocupa todo */
+  @media (max-width: 899px) {
+    .app-shell {
+      width: 100%; height: 100dvh;
+      display: flex; flex-direction: column;
+      background: var(--bg);
+    }
+  }
+
+  /* Muy pequeños */
+  @media (max-width: 360px) {
+    .app-header h1 { font-size: .9rem; }
+    .fab-shutter { width: 68px; height: 68px; font-size: 24px; }
+    .fab-mini { width: 42px; height: 42px; font-size: 18px; }
+    .floating-controls { gap: 16px; }
+  }
+</style>
 </head>
 <body>
 
-<div class="app-container" id="appContainer">
+<div class="app-shell">
+  <header class="app-header">
+    <h1>📷 Escáner a PDF</h1>
+    <div class="header-actions">
+      <button id="btnSettings" class="icon-btn" title="Ajustes">⚙️</button>
+      <button id="btnReset" class="icon-btn" title="Reiniciar">🔄</button>
+    </div>
+  </header>
 
-    <div class="header">
-        <div class="logo">
-            <i class="fas fa-chart-line"></i>
-            <h1>FinControl <span>· pro</span></h1>
-        </div>
-        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menú">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
+  <main class="scanner" id="scanner">
+    <video id="video" autoplay playsinline muted></video>
+
+    <div class="placeholder" id="placeholder">
+      <div class="big">📷</div>
+      <div>Presiona el botón para<br>activar la cámara</div>
     </div>
 
-    <div class="desktop-nav" id="desktopNav">
-        <button class="active" data-section="sectionHome"><i class="fas fa-home"></i> Inicio</button>
-        <button data-section="sectionList"><i class="fas fa-list-ul"></i> Movimientos</button>
-        <button data-section="sectionDashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
-        <button data-section="sectionProfile"><i class="fas fa-user"></i> Perfil</button>
+    <div class="guides" id="guides">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div class="hint">Encuadra el documento dentro del marco</div>
     </div>
 
-    <!-- MENÚ LATERAL -->
-    <div class="menu-overlay" id="menuOverlay"></div>
-    <div class="menu-sidebar" id="menuSidebar">
-        <div class="menu-header">
-            <div class="menu-logo">
-                <i class="fas fa-chart-line"></i>
-                <h2>FinControl</h2>
-            </div>
-            <button class="menu-close" id="menuCloseBtn">&times;</button>
-        </div>
-        <div class="menu-items" id="menuItems">
-            <button class="active" data-section="sectionHome"><i class="fas fa-home"></i> Inicio</button>
-            <button data-section="sectionList"><i class="fas fa-list-ul"></i> Movimientos</button>
-            <button data-section="sectionDashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
-            <button data-section="sectionProfile"><i class="fas fa-user"></i> Perfil</button>
-        </div>
-        <div class="menu-footer">
-            <div class="menu-user">
-                <i class="fas fa-user-circle"></i>
-                <span id="menuUserName">Usuario</span>
-            </div>
-        </div>
+    <div class="floating-controls">
+      <button id="btnSwitchCam" class="fab fab-mini" title="Cambiar cámara" disabled>🔄</button>
+      <button id="btnShutter" class="fab fab-shutter" title="Escanear" disabled>📸</button>
+      <button id="btnPdf" class="fab fab-mini" title="Descargar PDF" disabled>📄</button>
     </div>
+  </main>
 
-    <!-- ========== SECCIONES ========== -->
-    <section id="sectionHome" class="section active">
-        <div class="btn-central-wrapper">
-            <button class="btn-registro-principal" id="btnAbrirModal">
-                <i class="fas fa-plus-circle"></i> Ingresar registro
-            </button>
-        </div>
-        <div style="margin-top: var(--spacing-md); text-align:center; color:var(--text-secondary); font-size:0.75rem; border-top:1px solid var(--border-light); padding-top:var(--spacing-md);">
-            <i class="fas fa-info-circle"></i> Haga clic para registrar un ingreso o egreso
-        </div>
-    </section>
+  <div class="pages-strip" id="pagesStrip"></div>
 
-    <section id="sectionList" class="section">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--spacing-sm); flex-wrap:wrap; gap:0.3rem;">
-            <h3 class="section-title"><i class="fas fa-list-ul" style="color:var(--color-main);"></i> Historial de movimientos</h3>
-            <span style="font-size:0.65rem; color:var(--text-secondary); background:var(--bg-nav); padding:0.2rem 0.8rem; border-radius:20px;">Total: <span id="totalRegistros">0</span></span>
-        </div>
-
-        <div class="table-wrapper desktop-table">
-            <div class="table-header">
-                <span>Concepto</span>
-                <span>Monto</span>
-                <span>Categoría</span>
-                <span>Pago</span>
-                <span>Tipo</span>
-                <span style="text-align:center;">Eliminar</span>
-            </div>
-            <div class="table-body" id="tableBodyDesktop">
-                <div style="text-align:center; padding:1.5rem; color:var(--text-secondary); font-size:0.75rem;">
-                    <i class="fas fa-file-alt" style="font-size:1.2rem; display:block; margin-bottom:0.3rem;"></i>
-                    No hay registros
-                </div>
-            </div>
-        </div>
-
-        <div class="table-wrapper mobile-table">
-            <div class="mobile-card-list" id="mobileCardList">
-                <div style="text-align:center; padding:1.2rem; color:var(--text-secondary); font-size:0.75rem;">
-                    <i class="fas fa-file-alt" style="font-size:1rem; display:block; margin-bottom:0.2rem;"></i>
-                    No hay registros
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="sectionDashboard" class="section">
-        <div class="dashboard-grid" id="dashboardGrid"></div>
-
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); padding:0.8rem 1rem; border-radius:var(--radius); margin-bottom:var(--spacing-lg); box-shadow:var(--shadow-card);">
-            <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:0.3rem; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.3px;">
-                <i class="fas fa-exchange-alt" style="color:var(--color-main);"></i> Conversión
-            </h4>
-            <div class="conversion-grid" id="conversionGrid">
-                <div class="conversion-card"><div class="conv-label" id="convLabel1">Moneda 1</div><div class="conv-value" id="convVal1">0.00</div></div>
-                <div class="conversion-card"><div class="conv-label" id="convLabel2">Moneda 2</div><div class="conv-value" id="convVal2">0.00</div></div>
-            </div>
-            <div style="font-size:0.6rem; color:var(--text-secondary); margin-top:0.3rem; text-align:center;">
-                <i class="fas fa-info-circle"></i> Balance total en ambas monedas
-            </div>
-        </div>
-
-        <div class="detail-section">
-            <div class="detail-box"><h4><i class="fas fa-tags"></i> Por categoría</h4><div id="categoriaResumen"><div class="detail-item"><span class="label">Sin datos</span></div></div></div>
-            <div class="detail-box"><h4><i class="fas fa-credit-card"></i> Por tipo de pago</h4><div id="pagoResumen"><div class="detail-item"><span class="label">Sin datos</span></div></div></div>
-        </div>
-        <div class="info-banner">
-            <i class="fas fa-info-circle"></i>
-            <span>Balance = Capital (Banco + Efectivo) + Ingresos - Egresos | 1 USD = <span id="tasaDisplay">36.62</span> NIO</span>
-        </div>
-    </section>
-
-    <section id="sectionProfile" class="section">
-        <div class="profile-grid">
-            <div class="profile-card">
-                <h3><i class="fas fa-user-circle"></i> Datos personales
-                    <button class="btn-edit-profile" id="btnEditPersonal"><i class="fas fa-pen"></i> Editar</button>
-                </h3>
-                <div id="personalInfo">
-                    <div class="profile-field"><span class="label">Nombre</span><span class="value" id="viewNombre">—</span></div>
-                    <div class="profile-field"><span class="label">Edad</span><span class="value" id="viewEdad">—</span></div>
-                    <div class="profile-field"><span class="label">Correo</span><span class="value" id="viewEmail">—</span></div>
-                </div>
-            </div>
-            <div class="profile-card">
-                <h3><i class="fas fa-coins"></i> Capital
-                    <button class="btn-edit-profile" id="btnEditCapital"><i class="fas fa-pen"></i> Editar</button>
-                </h3>
-                <div id="capitalInfo">
-                    <div class="profile-field"><span class="label">💰 Banco</span><span class="value positive" id="viewCapitalBanco">0.00</span></div>
-                    <div class="profile-field"><span class="label">💵 Efectivo</span><span class="value positive" id="viewCapitalEfectivo">0.00</span></div>
-                    <div class="profile-field"><span class="label">📊 Total capital</span><span class="value positive" id="viewCapitalTotal">0.00</span></div>
-                </div>
-            </div>
-            <div class="profile-card">
-                <h3><i class="fas fa-cog"></i> Configuración de monedas
-                    <button class="btn-edit-profile" id="btnEditCurrency"><i class="fas fa-pen"></i> Editar</button>
-                </h3>
-                <div id="currencyInfo">
-                    <div class="profile-field"><span class="label">Moneda de registro</span><span class="value" id="viewMonedaReg">NIO</span></div>
-                    <div class="profile-field"><span class="label">Mostrar también en</span><span class="value" id="viewMonedaView">USD</span></div>
-                    <div class="profile-field"><span class="label">Tasa de cambio</span><span class="value" id="viewTasa">1 USD = 36.62 NIO</span></div>
-                    <div class="profile-field"><span class="label">Mostrar conversiones</span><span class="value" id="viewConversion">Sí</span></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="profile-card" style="margin-top:var(--spacing-md);">
-            <h3><i class="fas fa-shield-alt"></i> Seguridad</h3>
-            <div id="securityInfo">
-                <div class="profile-field"><span class="label">Código de seguridad</span><span class="value" id="viewSecurity">No configurado</span></div>
-                <div class="security-buttons">
-                    <button class="btn-secondary btn-sm" id="btnSetSecurity"><i class="fas fa-key"></i> Configurar</button>
-                    <button class="btn-danger btn-sm" id="btnClearAllData"><i class="fas fa-trash-alt"></i> Eliminar todos</button>
-                    <button class="btn-danger btn-sm" id="btnDeleteAccount" style="background:var(--color-danger-hover);"><i class="fas fa-user-slash"></i> Eliminar cuenta</button>
-                </div>
-            </div>
-            <div class="profile-actions">
-                <button class="btn-cerrar-sesion" id="btnLogout"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</button>
-            </div>
-        </div>
-    </section>
+  <div class="status-bar info" id="status">Presiona 📸 para activar la cámara</div>
 </div>
 
-<!-- ========== BIENVENIDA ========== -->
-<div class="welcome-screen" id="welcomeScreen">
-    <div class="welcome-content">
-        <div class="welcome-icon"><i class="fas fa-seedling"></i></div>
-        <h1>FinControl Pro</h1>
-        <div class="welcome-sub">Bienvenido a tu gestor financiero</div>
-        <div class="welcome-user" id="welcomeUserName">Usuario</div>
-        <div class="welcome-time" id="welcomeTime">Cargando...</div>
-        <div class="welcome-loading"><span></span><span></span><span></span></div>
+<!-- MODAL DE AJUSTES -->
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2>⚙️ Ajustes del escáner</h2>
+      <button class="modal-close" id="btnCloseSettings">×</button>
     </div>
+
+    <div class="setting-group">
+      <h3>📷 Cámara</h3>
+      <div class="setting-row">
+        <label for="cameraSelect">Dispositivo</label>
+        <select id="cameraSelect">
+          <option value="">Predeterminada (trasera)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>🖼️ Procesamiento</h3>
+      <div class="setting-row">
+        <label for="optMode">Modo de salida</label>
+        <select id="optMode">
+          <option value="doc">Documento nítido</option>
+          <option value="gray">Escala de grises</option>
+          <option value="color">Color mejorado</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="optAuto">Detectar documento</label>
+        <input type="checkbox" id="optAuto" checked>
+      </div>
+      <div class="setting-row">
+        <label for="optPerspective">Corregir perspectiva</label>
+        <input type="checkbox" id="optPerspective" checked>
+      </div>
+      <div class="setting-row">
+        <label for="optAutoRotate">Auto-rotar a vertical</label>
+        <input type="checkbox" id="optAutoRotate" checked>
+      </div>
+      <div class="setting-row">
+        <label for="optBw">Blanco y negro puro</label>
+        <input type="checkbox" id="optBw">
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>🎚️ Ajustes finos</h3>
+      <div class="slider-row">
+        <div class="slider-label"><span>Brillo</span><strong id="valBrightness">0</strong></div>
+        <input type="range" id="optBrightness" min="-50" max="50" value="0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Contraste</span><strong id="valContrast">20</strong></div>
+        <input type="range" id="optContrast" min="-50" max="80" value="20">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Nitidez</span><strong id="valSharpness">40</strong></div>
+        <input type="range" id="optSharpness" min="0" max="100" value="40">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Umbral B/N</span><strong id="valThreshold">10</strong></div>
+        <input type="range" id="optThreshold" min="1" max="40" value="10">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btnCloseSettings2">Cerrar</button>
+      <button class="btn btn-primary" id="btnApplySettings">Aplicar</button>
+    </div>
+  </div>
 </div>
 
-<!-- ========== MODAL REGISTRO ========== -->
-<div class="modal-overlay" id="modalOverlay">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h2 id="modalTitle">Nuevo registro</h2>
-            <button class="modal-close" id="modalCloseBtn">&times;</button>
-        </div>
-        <!-- Selector de tipo (visible inicialmente) -->
-        <div class="registro-tipo-selector" id="registroTipoSelector">
-            <button id="tipoIngreso" data-tipo="ingreso"><i class="fas fa-arrow-up"></i> Ingreso</button>
-            <button id="tipoEgreso" data-tipo="egreso"><i class="fas fa-arrow-down"></i> Egreso</button>
-        </div>
-        <!-- Formulario (oculto inicialmente) -->
-        <div id="formContainer" style="display:none;">
-            <div class="registro-volver-container">
-                <button class="btn-volver" id="btnVolverTipo"><i class="fas fa-arrow-left"></i> Volver</button>
-            </div>
-            <form id="formModal">
-                <div class="form-registro">
-                    <div class="form-row">
-                        <label>Concepto</label>
-                        <input type="text" id="modalConcepto" placeholder="Ej. Almuerzo" required>
-                    </div>
-                    <div class="form-row">
-                        <label>Monto (en moneda de registro)</label>
-                        <input type="number" id="modalMonto" placeholder="0.00" step="0.01" min="0.01" required>
-                    </div>
-                    <div class="form-row">
-                        <label>Categoría</label>
-                        <select id="modalCategoria">
-                            <option value="Comida">🍔 Comida</option>
-                            <option value="Transporte">🚗 Transporte</option>
-                            <option value="Ahorro">🏦 Ahorro</option>
-                            <option value="Entretenimiento">🎬 Entretenimiento</option>
-                            <option value="Salud">💊 Salud</option>
-                            <option value="Otros">📦 Otros</option>
-                        </select>
-                    </div>
-                    <div class="form-row">
-                        <label>Tipo de pago</label>
-                        <select id="modalPago">
-                            <option value="Efectivo">💵 Efectivo</option>
-                            <option value="Tarjeta">💳 Tarjeta</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="btn-add-modal" id="btnAddModal"><i class="fas fa-save"></i> Añadir</button>
-            </form>
-        </div>
-    </div>
+<!-- MODAL RESULTADO -->
+<div class="result-modal" id="resultModal">
+  <img id="resultImg" alt="Resultado">
+  <div class="info" id="resultInfo"></div>
+  <div class="actions">
+    <button class="btn btn-secondary" id="btnCloseResult">Cerrar</button>
+    <button class="btn btn-success" id="btnKeepResult">Guardar página</button>
+  </div>
 </div>
-
-<!-- ========== MODAL SEGURIDAD ========== -->
-<div class="modal-overlay modal-security" id="modalSecurityOverlay">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h2><i class="fas fa-lock"></i> Verificación de seguridad</h2>
-            <button class="modal-close" id="modalSecurityCloseBtn">&times;</button>
-        </div>
-        <div class="security-form">
-            <div class="security-message" id="securityMessage">Ingrese el código de seguridad para continuar</div>
-            <div class="form-row">
-                <label>Código de seguridad</label>
-                <input type="password" id="securityInput" placeholder="••••" maxlength="20" autocomplete="off">
-            </div>
-            <div class="security-buttons-row">
-                <button class="btn-security-cancel" id="securityCancelBtn">Cancelar</button>
-                <button class="btn-security-confirm" id="securityConfirmBtn">Verificar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ========== MODAL DETALLE ========== -->
-<div class="modal-overlay modal-detalle" id="modalDetalleOverlay">
-    <div class="modal-box">
-        <div class="modal-header"><h2 id="detalleTitle">Detalle</h2><button class="modal-close" id="detalleCloseBtn">&times;</button></div>
-        <div id="detalleContent"></div>
-        <div class="detalle-actions">
-            <button class="btn-cerrar-detalle" id="detalleCerrarBtn">Cerrar</button>
-            <button class="btn-eliminar-detalle" id="detalleEliminarBtn"><i class="fas fa-trash"></i> Eliminar</button>
-        </div>
-    </div>
-</div>
-
-<!-- ========== MODALES EDICIÓN ========== -->
-<div class="modal-overlay modal-edit" id="modalEditPersonal">
-    <div class="modal-box">
-        <div class="modal-header"><h2><i class="fas fa-user-edit"></i> Editar datos</h2><button class="modal-close" id="closeEditPersonal">&times;</button></div>
-        <form id="formEditPersonal">
-            <div class="form-registro">
-                <div class="form-row"><label>Nombre completo</label><input type="text" id="editNombre" placeholder="Tu nombre"></div>
-                <div class="form-row"><label>Edad</label><input type="number" id="editEdad" placeholder="0" min="0"></div>
-                <div class="form-row"><label>Correo electrónico</label><input type="email" id="editEmail" placeholder="tu@email.com"></div>
-            </div>
-            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar</button>
-        </form>
-    </div>
-</div>
-
-<div class="modal-overlay modal-edit" id="modalEditCapital">
-    <div class="modal-box">
-        <div class="modal-header"><h2><i class="fas fa-coins"></i> Editar capital</h2><button class="modal-close" id="closeEditCapital">&times;</button></div>
-        <form id="formEditCapital">
-            <div class="form-registro">
-                <div class="form-row"><label>💰 Capital en Banco</label>
-                    <input type="number" id="editCapitalBanco" placeholder="0.00" step="0.01" min="0">
-                </div>
-                <div class="form-row"><label>💵 Capital en Efectivo</label>
-                    <input type="number" id="editCapitalEfectivo" placeholder="0.00" step="0.01" min="0">
-                </div>
-            </div>
-            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar</button>
-        </form>
-    </div>
-</div>
-
-<div class="modal-overlay modal-edit" id="modalEditCurrency">
-    <div class="modal-box">
-        <div class="modal-header"><h2><i class="fas fa-exchange-alt"></i> Configurar monedas</h2><button class="modal-close" id="closeEditCurrency">&times;</button></div>
-        <form id="formEditCurrency">
-            <div class="form-registro">
-                <div class="form-row"><label>Moneda de registro (datos originales)</label>
-                    <select id="editMonedaReg">
-                        <option value="NIO">Córdoba (NIO)</option>
-                        <option value="USD">Dólar (USD)</option>
-                    </select>
-                </div>
-                <div class="form-row"><label>Mostrar también en</label>
-                    <select id="editMonedaView">
-                        <option value="NIO">Córdoba (NIO)</option>
-                        <option value="USD">Dólar (USD)</option>
-                    </select>
-                </div>
-                <div class="form-row"><label>Tasa de cambio (1 USD = ? NIO)</label>
-                    <input type="number" id="editTasa" placeholder="36.62" step="0.01" min="0.01">
-                </div>
-                <div class="form-row"><label>Mostrar conversiones en detalles</label>
-                    <select id="editConversion">
-                        <option value="si">Sí, mostrar en ambas monedas</option>
-                        <option value="no">No, solo moneda de registro</option>
-                    </select>
-                </div>
-            </div>
-            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Guardar</button>
-        </form>
-    </div>
-</div>
-
-<div class="modal-overlay modal-edit" id="modalSetSecurity">
-    <div class="modal-box">
-        <div class="modal-header"><h2><i class="fas fa-key"></i> Configurar código</h2><button class="modal-close" id="closeSetSecurity">&times;</button></div>
-        <form id="formSetSecurity">
-            <div class="form-registro">
-                <div class="form-row"><label>Código actual</label><input type="password" id="editCurrentPass" placeholder="Ingrese su código actual"></div>
-                <div class="form-row"><label>Nuevo código (mín 4 caracteres)</label><input type="password" id="editSecurityPass" placeholder="Ingrese su nuevo código" minlength="4" required></div>
-                <div class="form-row"><label>Confirmar nuevo código</label><input type="password" id="editSecurityPassConfirm" placeholder="Confirme su nuevo código" minlength="4" required></div>
-            </div>
-            <button type="submit" class="btn-add-modal"><i class="fas fa-save"></i> Cambiar</button>
-        </form>
-    </div>
-</div>
-
-<!-- ========== LOGIN ========== -->
-<div class="login-overlay" id="loginOverlay">
-    <div class="login-box">
-        <h2 id="loginTitle"><i class="fas fa-lock" style="color:var(--color-main);"></i> Iniciar sesión</h2>
-        <p id="loginSub">Ingrese sus credenciales para continuar</p>
-        <form id="loginForm">
-            <div class="form-row"><label>Usuario</label><input type="text" id="loginUser" placeholder="usuario" required></div>
-            <div class="form-row"><label>Contraseña</label><input type="password" id="loginPass" placeholder="contraseña" required></div>
-            <button type="submit" class="btn-login" id="btnLogin"><i class="fas fa-sign-in-alt"></i> <span id="loginBtnText">Iniciar sesión</span></button>
-        </form>
-        <div class="login-toggle">
-            <span id="loginToggleText">¿No tienes cuenta? <a id="loginToggleLink">Regístrate</a></span>
-        </div>
-    </div>
-</div>
-
-<!-- ========== TOASTS ========== -->
-<div class="toast-container" id="toastContainer"></div>
 
 <script>
-    (function() {
-        // ========================================================================
-        // 1. FORMATO DE NÚMEROS
-        // ========================================================================
-        function formatNumber(num, decimals = 2) {
-            if (num === undefined || num === null || isNaN(num)) return '0.00';
-            const fixed = num.toFixed(decimals);
-            const parts = fixed.split('.');
-            const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-            return intPart + '.' + parts[1];
-        }
+/* ============================================================
+   REFERENCIAS
+============================================================ */
+const $ = id => document.getElementById(id);
+const video            = $('video');
+const placeholder      = $('placeholder');
+const guides           = $('guides');
+const btnSettings      = $('btnSettings');
+const btnReset         = $('btnReset');
+const btnSwitchCam     = $('btnSwitchCam');
+const btnShutter       = $('btnShutter');
+const btnPdf           = $('btnPdf');
+const statusBar        = $('status');
+const pagesStrip       = $('pagesStrip');
+const settingsOverlay  = $('settingsOverlay');
+const btnCloseSettings = $('btnCloseSettings');
+const btnCloseSettings2= $('btnCloseSettings2');
+const btnApplySettings = $('btnApplySettings');
+const resultModal      = $('resultModal');
+const resultImg        = $('resultImg');
+const resultInfo       = $('resultInfo');
+const btnCloseResult   = $('btnCloseResult');
+const btnKeepResult    = $('btnKeepResult');
+const cameraSelect     = $('cameraSelect');
+const optMode          = $('optMode');
+const optAuto          = $('optAuto');
+const optPerspective   = $('optPerspective');
+const optAutoRotate    = $('optAutoRotate');
+const optBw            = $('optBw');
+const optBrightness    = $('optBrightness');
+const optContrast      = $('optContrast');
+const optSharpness     = $('optSharpness');
+const optThreshold     = $('optThreshold');
+const valBrightness    = $('valBrightness');
+const valContrast      = $('valContrast');
+const valSharpness     = $('valSharpness');
+const valThreshold     = $('valThreshold');
 
-        // ========================================================================
-        // 2. ESTADO GLOBAL
-        // ========================================================================
-        let state = {
-            users: {},
-            currentUser: null,
-            isLoggedIn: false,
-            isRegisterMode: false,
-            selectedTipo: null,
-            currentDetalleIndex: -1,
-            pendingSecurityCallback: null,
-            pendingSecurityAction: '',
-            welcomeShownGlobal: false,
-            lastSection: 'sectionHome',
-            demoLoaded: {} // Para controlar qué usuarios ya tienen demo cargada
+/* ============================================================
+   ESTADO
+============================================================ */
+let stream = null;
+let pages = [];
+let currentDeviceIndex = 0;
+let availableCameras = [];
+let pendingResult = null; // { dataUrl, width, height }
+
+/* ============================================================
+   UTILIDADES
+============================================================ */
+function setStatus(msg, type = 'info') {
+  statusBar.textContent = msg;
+  statusBar.className = 'status-bar ' + type;
+}
+
+function checkContext() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    return '❌ Este navegador no soporta acceso a la cámara.';
+  if (!window.isSecureContext)
+    return '⚠️ Necesitas HTTPS o localhost para usar la cámara.';
+  return null;
+}
+
+function explainError(err) {
+  const map = {
+    NotAllowedError: '🚫 Permiso denegado. Actívalo en el candado 🔒 de la URL.',
+    NotFoundError: '📷 No se encontró ninguna cámara.',
+    NotReadableError: '⚠️ La cámara está en uso por otra app.',
+    OverconstrainedError: '⚙️ Restricciones no soportadas por la cámara.',
+    SecurityError: '🔒 Bloqueado. Usa HTTPS o localhost.',
+    AbortError: '❌ Operación cancelada.'
+  };
+  return map[err.name] || `❌ Error (${err.name}): ${err.message}`;
+}
+
+/* ============================================================
+   CÁMARA
+============================================================ */
+async function startCamera(deviceId = null) {
+  const ctxError = checkContext();
+  if (ctxError) { setStatus(ctxError, 'error'); return; }
+
+  try {
+    setStatus('Solicitando permiso de cámara...', 'info');
+
+    // Restricciones optimizadas para móvil (cámara trasera + alta resolución)
+    const videoConstraints = deviceId
+      ? { deviceId: { exact: deviceId }, width: { ideal: 3840 }, height: { ideal: 2160 } }
+      : {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 3840 },
+          height: { ideal: 2160 },
+          aspectRatio: { ideal: 4/3 }
         };
 
-        const defaultPerfil = {
-            nombre: '', edad: '', email: '',
-            capitalBanco: 0,
-            capitalEfectivo: 0,
-            monedaReg: 'NIO',
-            monedaView: 'USD',
-            tasa: 36.62,
-            mostrarConversion: 'si'
-        };
-
-        function getTotalCapital(perfil) {
-            return (perfil?.capitalBanco || 0) + (perfil?.capitalEfectivo || 0);
-        }
-
-        // ========================================================================
-        // 3. DOM REFS
-        // ========================================================================
-        const $ = id => document.getElementById(id);
-        const hamburgerBtn = $('hamburgerBtn');
-        const menuOverlay = $('menuOverlay');
-        const menuSidebar = $('menuSidebar');
-        const menuCloseBtn = $('menuCloseBtn');
-        const menuItems = $('menuItems');
-        const desktopNav = $('desktopNav');
-        const menuUserName = $('menuUserName');
-
-        const loginOverlay = $('loginOverlay');
-        const loginUser = $('loginUser');
-        const loginPass = $('loginPass');
-        const loginForm = $('loginForm');
-        const loginTitle = $('loginTitle');
-        const loginSub = $('loginSub');
-        const loginBtnText = $('loginBtnText');
-        const loginToggleText = $('loginToggleText');
-        const loginToggleLink = $('loginToggleLink');
-
-        const welcomeScreen = $('welcomeScreen');
-        const welcomeUserName = $('welcomeUserName');
-        const welcomeTime = $('welcomeTime');
-
-        const dashboardGrid = $('dashboardGrid');
-        const convLabel1 = $('convLabel1');
-        const convLabel2 = $('convLabel2');
-        const convVal1 = $('convVal1');
-        const convVal2 = $('convVal2');
-        const categoriaResumen = $('categoriaResumen');
-        const pagoResumen = $('pagoResumen');
-        const totalRegistros = $('totalRegistros');
-        const tasaDisplay = $('tasaDisplay');
-
-        const tableBodyDesktop = $('tableBodyDesktop');
-        const mobileCardList = $('mobileCardList');
-
-        const viewNombre = $('viewNombre');
-        const viewEdad = $('viewEdad');
-        const viewEmail = $('viewEmail');
-        const viewCapitalBanco = $('viewCapitalBanco');
-        const viewCapitalEfectivo = $('viewCapitalEfectivo');
-        const viewCapitalTotal = $('viewCapitalTotal');
-        const viewMonedaReg = $('viewMonedaReg');
-        const viewMonedaView = $('viewMonedaView');
-        const viewTasa = $('viewTasa');
-        const viewConversion = $('viewConversion');
-        const viewSecurity = $('viewSecurity');
-
-        const modalOverlay = $('modalOverlay');
-        const modalCloseBtn = $('modalCloseBtn');
-        const btnAbrirModal = $('btnAbrirModal');
-        const registroTipoSelector = $('registroTipoSelector');
-        const tipoIngreso = $('tipoIngreso');
-        const tipoEgreso = $('tipoEgreso');
-        const formContainer = $('formContainer');
-        const btnVolverTipo = $('btnVolverTipo');
-        const formModal = $('formModal');
-        const modalConcepto = $('modalConcepto');
-        const modalMonto = $('modalMonto');
-        const modalCategoria = $('modalCategoria');
-        const modalPago = $('modalPago');
-        const btnAddModal = $('btnAddModal');
-        const modalTitle = $('modalTitle');
-
-        const modalSecurityOverlay = $('modalSecurityOverlay');
-        const modalSecurityCloseBtn = $('modalSecurityCloseBtn');
-        const securityInput = $('securityInput');
-        const securityConfirmBtn = $('securityConfirmBtn');
-        const securityCancelBtn = $('securityCancelBtn');
-        const securityMessage = $('securityMessage');
-
-        const modalDetalleOverlay = $('modalDetalleOverlay');
-        const detalleCloseBtn = $('detalleCloseBtn');
-        const detalleCerrarBtn = $('detalleCerrarBtn');
-        const detalleEliminarBtn = $('detalleEliminarBtn');
-        const detalleContent = $('detalleContent');
-        const detalleTitle = $('detalleTitle');
-
-        const modalEditPersonal = $('modalEditPersonal');
-        const closeEditPersonal = $('closeEditPersonal');
-        const formEditPersonal = $('formEditPersonal');
-        const editNombre = $('editNombre');
-        const editEdad = $('editEdad');
-        const editEmail = $('editEmail');
-
-        const modalEditCapital = $('modalEditCapital');
-        const closeEditCapital = $('closeEditCapital');
-        const formEditCapital = $('formEditCapital');
-        const editCapitalBanco = $('editCapitalBanco');
-        const editCapitalEfectivo = $('editCapitalEfectivo');
-
-        const modalEditCurrency = $('modalEditCurrency');
-        const closeEditCurrency = $('closeEditCurrency');
-        const formEditCurrency = $('formEditCurrency');
-        const editMonedaReg = $('editMonedaReg');
-        const editMonedaView = $('editMonedaView');
-        const editTasa = $('editTasa');
-        const editConversion = $('editConversion');
-
-        const modalSetSecurity = $('modalSetSecurity');
-        const closeSetSecurity = $('closeSetSecurity');
-        const formSetSecurity = $('formSetSecurity');
-        const editCurrentPass = $('editCurrentPass');
-        const editSecurityPass = $('editSecurityPass');
-        const editSecurityPassConfirm = $('editSecurityPassConfirm');
-
-        const btnLogout = $('btnLogout');
-
-        // ========================================================================
-        // 4. MENÚ HAMBURGUESA
-        // ========================================================================
-        function toggleMenu(open) {
-            const isOpen = open !== undefined ? open : !menuSidebar.classList.contains('open');
-            if (isOpen) {
-                menuSidebar.classList.add('open');
-                menuOverlay.classList.add('open');
-                hamburgerBtn.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            } else {
-                menuSidebar.classList.remove('open');
-                menuOverlay.classList.remove('open');
-                hamburgerBtn.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        }
-
-        hamburgerBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleMenu();
-        });
-
-        menuOverlay.addEventListener('click', () => toggleMenu(false));
-        menuCloseBtn.addEventListener('click', () => toggleMenu(false));
-
-        menuItems.querySelectorAll('button').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (window.innerWidth < 600) toggleMenu(false);
-            });
-        });
-
-        // ========================================================================
-        // 5. NAVEGACIÓN
-        // ========================================================================
-        function navigateTo(sectionId) {
-            document.querySelectorAll('.section').forEach(s => {
-                if (s.classList.contains('active')) {
-                    state.lastSection = s.id;
-                }
-                s.classList.remove('active');
-            });
-            
-            const target = $(sectionId);
-            if (target) target.classList.add('active');
-
-            desktopNav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-            const desktopBtn = desktopNav.querySelector(`[data-section="${sectionId}"]`);
-            if (desktopBtn) desktopBtn.classList.add('active');
-
-            menuItems.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-            const menuBtn = menuItems.querySelector(`[data-section="${sectionId}"]`);
-            if (menuBtn) menuBtn.classList.add('active');
-
-            if (sectionId === 'sectionProfile') {
-                verificarAccesoPerfil();
-            }
-            if (sectionId === 'sectionDashboard') renderDashboard();
-        }
-
-        function volverASeccionAnterior() {
-            const lastSection = state.lastSection || 'sectionHome';
-            navigateTo(lastSection);
-        }
-
-        function verificarAccesoPerfil() {
-            const security = getSecurity();
-            if (!security) {
-                return;
-            }
-            if (window._perfilVerificado) return;
-            
-            showSecurityModal('acceder al perfil', () => {
-                window._perfilVerificado = true;
-                actualizarVistasPerfil();
-            }, true);
-        }
-
-        desktopNav.querySelectorAll('button').forEach(btn => {
-            btn.addEventListener('click', function() {
-                if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
-                navigateTo(this.dataset.section);
-            });
-        });
-
-        menuItems.querySelectorAll('button').forEach(btn => {
-            btn.addEventListener('click', function() {
-                if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
-                navigateTo(this.dataset.section);
-            });
-        });
-
-        // ========================================================================
-        // 6. MODAL DE SEGURIDAD
-        // ========================================================================
-        function showSecurityModal(action, callback, isForProfile = false) {
-            state.pendingSecurityAction = action;
-            state.pendingSecurityCallback = callback;
-            securityMessage.textContent = `Ingrese el código de seguridad para ${action}`;
-            securityInput.value = '';
-            modalSecurityOverlay.style.zIndex = '3000';
-            modalSecurityOverlay.classList.add('open');
-            modalSecurityOverlay._isForProfile = isForProfile;
-            setTimeout(() => securityInput.focus(), 100);
-        }
-
-        function cancelSecurity() {
-            const isForProfile = modalSecurityOverlay._isForProfile || false;
-            modalSecurityOverlay.classList.remove('open');
-            state.pendingSecurityCallback = null;
-            state.pendingSecurityAction = '';
-            securityInput.value = '';
-            
-            if (isForProfile) {
-                volverASeccionAnterior();
-            }
-        }
-
-        function confirmSecurity() {
-            const pass = securityInput.value.trim();
-            const security = getSecurity();
-            
-            if (!security) {
-                showToast('No hay código de seguridad configurado', 'fa-exclamation-triangle', 'warning');
-                cancelSecurity();
-                return;
-            }
-            
-            if (pass === security || pass === 'COD-2004') {
-                const callback = state.pendingSecurityCallback;
-                const action = state.pendingSecurityAction;
-                const isForProfile = modalSecurityOverlay._isForProfile || false;
-                
-                modalSecurityOverlay.classList.remove('open');
-                securityInput.value = '';
-                
-                if (callback && typeof callback === 'function') {
-                    setTimeout(() => {
-                        callback();
-                    }, 150);
-                }
-                
-                state.pendingSecurityCallback = null;
-                state.pendingSecurityAction = '';
-                showToast(`✅ Verificación exitosa para: ${action}`, 'fa-check-circle', 'success');
-            } else {
-                showToast('❌ Código de seguridad incorrecto', 'fa-exclamation-triangle', 'warning');
-                securityInput.value = '';
-                securityInput.focus();
-            }
-        }
-
-        modalSecurityCloseBtn.addEventListener('click', cancelSecurity);
-        modalSecurityOverlay.addEventListener('click', function(e) {
-            if (e.target === this) cancelSecurity();
-        });
-
-        securityConfirmBtn.addEventListener('click', confirmSecurity);
-        securityCancelBtn.addEventListener('click', cancelSecurity);
-
-        securityInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') confirmSecurity();
-            if (e.key === 'Escape') cancelSecurity();
-        });
-
-        function verifyPassword(action, callback) {
-            const security = getSecurity();
-            if (!security) {
-                showToast('No hay código de seguridad configurado', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            showSecurityModal(action, callback, false);
-        }
-
-        // ========================================================================
-        // 7. TOAST
-        // ========================================================================
-        function showToast(message, icon = 'fa-check-circle', type = 'success') {
-            const container = $('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `<i class="fas ${icon} ${type}"></i> ${message}`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('toast-out');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        // ========================================================================
-        // 8. LOGIN / REGISTRO
-        // ========================================================================
-        function checkAuth() {
-            const saved = localStorage.getItem('fincontrol_users');
-            if (saved) {
-                state.users = JSON.parse(saved);
-                for (const [user, data] of Object.entries(state.users)) {
-                    if (data.session) {
-                        state.currentUser = user;
-                        state.isLoggedIn = true;
-                        state.welcomeShownGlobal = data.welcomeShown || false;
-                        state.demoLoaded[user] = data.demoLoaded || false;
-                        loginOverlay.classList.remove('open');
-                        return true;
-                    }
-                }
-            }
-            loginOverlay.classList.add('open');
-            state.isLoggedIn = false;
-            state.currentUser = null;
-            return false;
-        }
-
-        function saveUsers() {
-            localStorage.setItem('fincontrol_users', JSON.stringify(state.users));
-        }
-
-        function getCurrentUserData() {
-            if (!state.currentUser || !state.users[state.currentUser]) return null;
-            return state.users[state.currentUser];
-        }
-
-        function getPerfil() {
-            const data = getCurrentUserData();
-            if (!data) return null;
-            return data.perfil || { ...defaultPerfil };
-        }
-
-        function setPerfil(perfil) {
-            if (!state.currentUser || !state.users[state.currentUser]) return;
-            state.users[state.currentUser].perfil = perfil;
-            saveUsers();
-        }
-
-        function getTransactions() {
-            const data = getCurrentUserData();
-            if (!data) return [];
-            return data.transactions || [];
-        }
-
-        function setTransactions(transactions) {
-            if (!state.currentUser || !state.users[state.currentUser]) return;
-            state.users[state.currentUser].transactions = transactions;
-            saveUsers();
-        }
-
-        function getSecurity() {
-            const data = getCurrentUserData();
-            if (!data) return '';
-            return data.security || '';
-        }
-
-        function setSecurity(security) {
-            if (!state.currentUser || !state.users[state.currentUser]) return;
-            state.users[state.currentUser].security = security;
-            saveUsers();
-        }
-
-        function getWelcomeShown() {
-            const data = getCurrentUserData();
-            if (!data) return false;
-            return data.welcomeShown || false;
-        }
-
-        function setWelcomeShown(val) {
-            if (!state.currentUser || !state.users[state.currentUser]) return;
-            state.users[state.currentUser].welcomeShown = val;
-            state.welcomeShownGlobal = val;
-            saveUsers();
-        }
-
-        function getDemoLoaded() {
-            const data = getCurrentUserData();
-            if (!data) return false;
-            return data.demoLoaded || false;
-        }
-
-        function setDemoLoaded(val) {
-            if (!state.currentUser || !state.users[state.currentUser]) return;
-            state.users[state.currentUser].demoLoaded = val;
-            state.demoLoaded[state.currentUser] = val;
-            saveUsers();
-        }
-
-        function getIdCounter() {
-            const data = getCurrentUserData();
-            if (!data) return 0;
-            return data.idCounter || 0;
-        }
-
-        function setIdCounter(val) {
-            if (!state.currentUser || !state.users[state.currentUser]) return;
-            state.users[state.currentUser].idCounter = val;
-            saveUsers();
-        }
-
-        loginForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const user = loginUser.value.trim();
-            const pass = loginPass.value.trim();
-            if (!user || !pass) {
-                showToast('Ingrese usuario y contraseña', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-
-            if (state.isRegisterMode) {
-                if (state.users[user]) {
-                    showToast('El usuario ya existe', 'fa-exclamation-triangle', 'warning');
-                    return;
-                }
-                state.users[user] = {
-                    password: pass,
-                    perfil: { ...defaultPerfil, nombre: user },
-                    transactions: [],
-                    idCounter: 0,
-                    security: '',
-                    welcomeShown: false,
-                    demoLoaded: false,
-                    session: true
-                };
-                state.currentUser = user;
-                state.isLoggedIn = true;
-                state.isRegisterMode = false;
-                state.welcomeShownGlobal = false;
-                state.demoLoaded[user] = false;
-                saveUsers();
-                loginOverlay.classList.remove('open');
-                showToast('Cuenta creada exitosamente', 'fa-check-circle', 'success');
-                afterLogin();
-                return;
-            }
-
-            if (!state.users[user]) {
-                showToast('Usuario no encontrado', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            if (state.users[user].password !== pass) {
-                showToast('Contraseña incorrecta', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            for (const [u, data] of Object.entries(state.users)) data.session = false;
-            state.users[user].session = true;
-            state.currentUser = user;
-            state.isLoggedIn = true;
-            state.welcomeShownGlobal = state.users[user].welcomeShown || false;
-            state.demoLoaded[user] = state.users[user].demoLoaded || false;
-            saveUsers();
-            loginOverlay.classList.remove('open');
-            showToast('Bienvenido de vuelta', 'fa-check-circle', 'success');
-            afterLogin();
-        });
-
-        loginToggleLink.addEventListener('click', function() {
-            state.isRegisterMode = !state.isRegisterMode;
-            if (state.isRegisterMode) {
-                loginTitle.innerHTML = '<i class="fas fa-user-plus" style="color:var(--color-main);"></i> Crear cuenta';
-                loginSub.textContent = 'Regístrese para comenzar';
-                loginBtnText.textContent = 'Registrarse';
-                loginToggleText.innerHTML = '¿Ya tienes cuenta? <a id="loginToggleLink">Iniciar sesión</a>';
-                document.querySelector('#loginToggleLink').addEventListener('click', arguments.callee);
-            } else {
-                loginTitle.innerHTML = '<i class="fas fa-lock" style="color:var(--color-main);"></i> Iniciar sesión';
-                loginSub.textContent = 'Ingrese sus credenciales para continuar';
-                loginBtnText.textContent = 'Iniciar sesión';
-                loginToggleText.innerHTML = '¿No tienes cuenta? <a id="loginToggleLink">Regístrate</a>';
-                document.querySelector('#loginToggleLink').addEventListener('click', arguments.callee);
-            }
-        });
-
-        // ========================================================================
-        // 9. CIERRE DE SESIÓN
-        // ========================================================================
-        btnLogout.addEventListener('click', function() {
-            if (!state.isLoggedIn) return;
-            if (state.currentUser && state.users[state.currentUser]) {
-                state.users[state.currentUser].session = false;
-                saveUsers();
-            }
-            state.isLoggedIn = false;
-            state.currentUser = null;
-            window._perfilVerificado = false;
-            showToast('Sesión cerrada', 'fa-sign-out-alt', 'warning');
-            loginOverlay.classList.add('open');
-            welcomeScreen.classList.add('hidden');
-            setTimeout(() => { welcomeScreen.style.display = 'none'; }, 400);
-            navigateTo('sectionHome');
-        });
-
-        // ========================================================================
-        // 10. DESPUÉS DE LOGIN
-        // ========================================================================
-        function afterLogin() {
-            const perfil = getPerfil();
-            if (!perfil) return;
-            
-            if (!state.welcomeShownGlobal) {
-                mostrarWelcome();
-            } else {
-                welcomeScreen.style.display = 'none';
-            }
-            
-            actualizarVistasPerfil();
-            
-            // Cargar demo solo si nunca se ha cargado para este usuario
-            if (!getDemoLoaded()) {
-                loadDemo(state.currentUser);
-                setDemoLoaded(true);
-            }
-            
-            renderTabla();
-            renderDashboard();
-            navigateTo('sectionHome');
-            if (tasaDisplay) tasaDisplay.textContent = perfil.tasa || 36.62;
-            menuUserName.textContent = perfil.nombre || 'Usuario';
-            window._perfilVerificado = false;
-        }
-
-        // ========================================================================
-        // 11. BIENVENIDA
-        // ========================================================================
-        function mostrarWelcome() {
-            const perfil = getPerfil();
-            const nombre = perfil?.nombre || 'usuario';
-            const hora = new Date().getHours();
-            let saludo = '', icono = '';
-            if (hora >= 6 && hora < 12) { saludo = 'Buenos días'; icono = 'fa-sun'; }
-            else if (hora >= 12 && hora < 20) { saludo = 'Buenas tardes'; icono = 'fa-cloud-sun'; }
-            else { saludo = 'Buenas noches'; icono = 'fa-moon'; }
-            welcomeUserName.textContent = nombre;
-            welcomeTime.textContent = `${saludo} · ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
-            welcomeScreen.style.display = 'flex';
-            welcomeScreen.classList.remove('hidden');
-            welcomeScreen.classList.add('show');
-            setTimeout(() => {
-                welcomeScreen.classList.add('hidden');
-                setTimeout(() => {
-                    welcomeScreen.style.display = 'none';
-                    setWelcomeShown(true);
-                }, 400);
-            }, 3500);
-        }
-
-        // ========================================================================
-        // 12. CONVERSIÓN
-        // ========================================================================
-        function convertirMonto(monto, fromCurrency, toCurrency) {
-            const perfil = getPerfil();
-            if (!perfil) return monto;
-            if (fromCurrency === toCurrency) return monto;
-            const tasa = perfil.tasa || 36.62;
-            if (fromCurrency === 'USD' && toCurrency === 'NIO') return monto * tasa;
-            if (fromCurrency === 'NIO' && toCurrency === 'USD') return monto / tasa;
-            return monto;
-        }
-
-        function obtenerSimbolo(moneda) {
-            if (moneda === 'NIO') return 'C$';
-            if (moneda === 'USD') return '$';
-            return '';
-        }
-
-        // ========================================================================
-        // 13. RENDER DASHBOARD
-        // ========================================================================
-        function renderDashboard() {
-            const perfil = getPerfil();
-            if (!perfil) return;
-            const transactions = getTransactions();
-            const monedaReg = perfil.monedaReg || 'NIO';
-            const monedaView = perfil.monedaView || 'USD';
-            const simReg = obtenerSimbolo(monedaReg);
-            const simView = obtenerSimbolo(monedaView);
-
-            let ingresos = 0, egresos = 0;
-            transactions.forEach(t => {
-                if (t.tipo === 'ingreso') ingresos += t.monto;
-                else egresos += t.monto;
-            });
-
-            const capitalTotal = getTotalCapital(perfil);
-            const balance = capitalTotal + ingresos - egresos;
-            const balanceView = convertirMonto(balance, monedaReg, monedaView);
-            const capitalView = convertirMonto(capitalTotal, monedaReg, monedaView);
-
-            const cards = [
-                { icon: 'fa-wallet', label: 'Balance', value: balance, sim: simReg, sub: 'en ' + monedaReg, highlight: true },
-                { icon: 'fa-wallet', label: 'Balance', value: balanceView, sim: simView, sub: 'en ' + monedaView, highlight: true },
-                { icon: 'fa-arrow-up', label: 'Ingresos', value: ingresos, sim: simReg, sub: 'en ' + monedaReg, cls: 'positive' },
-                { icon: 'fa-arrow-down', label: 'Egresos', value: egresos, sim: simReg, sub: 'en ' + monedaReg, cls: 'egreso-card' },
-                { icon: 'fa-coins', label: 'Capital Total', value: capitalTotal, sim: simReg, sub: 'en ' + monedaReg },
-                { icon: 'fa-coins', label: 'Capital Total', value: capitalView, sim: simView, sub: 'en ' + monedaView },
-                { icon: 'fa-exchange-alt', label: 'Movimientos', value: transactions.length, sim: '', sub: 'total' }
-            ];
-
-            let html = '';
-            cards.forEach(c => {
-                const cls = c.cls || '';
-                const val = typeof c.value === 'number' ? formatNumber(c.value) : c.value;
-                const highlight = c.highlight ? ' style="background:var(--color-main-light);"' : '';
-                html += `
-                    <div class="stat-card ${cls}"${highlight}>
-                        <div class="stat-top">
-                            <div>
-                                <div class="stat-label">${c.label}</div>
-                                <div class="stat-value">${val} ${c.sim}</div>
-                                <div class="stat-sub">${c.sub}</div>
-                            </div>
-                            <div class="stat-icon"><i class="fas ${c.icon}"></i></div>
-                        </div>
-                    </div>
-                `;
-            });
-            dashboardGrid.innerHTML = html;
-
-            convLabel1.textContent = monedaReg + ' (' + simReg + ')';
-            convVal1.textContent = formatNumber(balance) + ' ' + simReg;
-            convLabel2.textContent = monedaView + ' (' + simView + ')';
-            convVal2.textContent = formatNumber(balanceView) + ' ' + simView;
-
-            const catMap = {};
-            transactions.forEach(t => {
-                const monto = t.tipo === 'ingreso' ? t.monto : -t.monto;
-                catMap[t.categoria] = (catMap[t.categoria] || 0) + monto;
-            });
-            let catHtml = '';
-            const catEntries = Object.entries(catMap).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]));
-            if (catEntries.length === 0) catHtml = '<div class="detail-item"><span class="label">Sin datos</span></div>';
-            else {
-                const maxCat = Math.max(...catEntries.map(([_, v]) => Math.abs(v)), 1);
-                catEntries.forEach(([cat, total]) => {
-                    const pct = (Math.abs(total) / maxCat * 100).toFixed(0);
-                    const color = total >= 0 ? 'var(--color-positive)' : 'var(--color-negative)';
-                    catHtml += `
-                        <div class="detail-item"><span class="label">${cat}</span><span class="value" style="color:${color};">${formatNumber(total)} ${simReg}</span></div>
-                        <div class="progress-bar"><div class="fill" style="width: ${pct}%; background:${color};"></div></div>
-                    `;
-                });
-            }
-            categoriaResumen.innerHTML = catHtml;
-
-            const pagoMap = {};
-            transactions.forEach(t => {
-                const monto = t.tipo === 'ingreso' ? t.monto : -t.monto;
-                pagoMap[t.tipoPago] = (pagoMap[t.tipoPago] || 0) + monto;
-            });
-            let pagoHtml = '';
-            const pagoEntries = Object.entries(pagoMap);
-            if (pagoEntries.length === 0) pagoHtml = '<div class="detail-item"><span class="label">Sin datos</span></div>';
-            else {
-                pagoEntries.forEach(([pago, total]) => {
-                    const color = total >= 0 ? 'var(--color-positive)' : 'var(--color-negative)';
-                    pagoHtml += `<div class="detail-item"><span class="label">${pago}</span><span class="value" style="color:${color};">${formatNumber(total)} ${simReg}</span></div>`;
-                });
-            }
-            pagoResumen.innerHTML = pagoHtml;
-            totalRegistros.textContent = transactions.length;
-            if (tasaDisplay) tasaDisplay.textContent = perfil.tasa || 36.62;
-        }
-
-        // ========================================================================
-        // 14. RENDER TABLA
-        // ========================================================================
-        function renderTabla() {
-            const perfil = getPerfil();
-            if (!perfil) return;
-            const transactions = getTransactions();
-            const monedaReg = perfil.monedaReg || 'NIO';
-            const monedaView = perfil.monedaView || 'USD';
-            const simReg = obtenerSimbolo(monedaReg);
-            const simView = obtenerSimbolo(monedaView);
-            const mostrarConv = perfil.mostrarConversion !== 'no';
-
-            if (transactions.length === 0) {
-                tableBodyDesktop.innerHTML = `
-                    <div style="text-align:center; padding:1.5rem; color:var(--text-secondary); font-size:0.75rem;">
-                        <i class="fas fa-file-alt" style="font-size:1.2rem; display:block; margin-bottom:0.3rem;"></i>
-                        No hay registros
-                    </div>
-                `;
-                mobileCardList.innerHTML = `
-                    <div style="text-align:center; padding:1.2rem; color:var(--text-secondary); font-size:0.75rem;">
-                        <i class="fas fa-file-alt" style="font-size:1rem; display:block; margin-bottom:0.2rem;"></i>
-                        No hay registros
-                    </div>
-                `;
-                return;
-            }
-
-            let html = '';
-            transactions.forEach((t, index) => {
-                const tipoClase = t.tipo === 'ingreso' ? 'ingreso' : 'egreso';
-                const rowClass = t.tipo === 'ingreso' ? 'ingreso-row' : 'egreso-row';
-                const signo = t.tipo === 'ingreso' ? '+' : '-';
-                let montoDisplay = `${signo} ${formatNumber(t.monto)} ${simReg}`;
-                
-                if (mostrarConv && monedaView !== monedaReg) {
-                    const valView = convertirMonto(t.monto, monedaReg, monedaView);
-                    montoDisplay += ` <span style="font-size:0.6rem; color:var(--text-light);">(≈ ${formatNumber(valView)} ${simView})</span>`;
-                }
-
-                html += `
-                    <div class="table-row ${rowClass}">
-                        <span class="td-concepto">${t.descripcion}</span>
-                        <span class="td-monto ${t.tipo}">${montoDisplay}</span>
-                        <span class="td-categoria"><span class="badge ${tipoClase}">${t.categoria}</span></span>
-                        <span class="td-pago">${t.tipoPago}</span>
-                        <span class="td-tipo"><span class="badge ${tipoClase}">${t.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}</span></span>
-                        <span class="td-accion"><button class="delete-btn" data-index="${index}"><i class="fas fa-trash-alt"></i></button></span>
-                    </div>
-                `;
-            });
-            tableBodyDesktop.innerHTML = html;
-
-            let mobileHtml = '';
-            transactions.forEach((t, index) => {
-                const cardClass = t.tipo === 'egreso' ? 'egreso-card' : '';
-                const signo = t.tipo === 'ingreso' ? '+' : '-';
-                let montoDisplay = `${signo} ${formatNumber(t.monto)} ${simReg}`;
-                if (mostrarConv && monedaView !== monedaReg) {
-                    const valView = convertirMonto(t.monto, monedaReg, monedaView);
-                    montoDisplay += ` <span style="font-size:0.55rem; color:var(--text-light);">(≈ ${formatNumber(valView)} ${simView})</span>`;
-                }
-                mobileHtml += `
-                    <div class="mobile-card ${cardClass}" data-index="${index}">
-                        <div class="card-info">
-                            <div class="card-concepto">${t.descripcion}</div>
-                            <div class="card-monto ${t.tipo}">${montoDisplay}</div>
-                            <div class="card-badges">
-                                <span class="badge ${t.tipo}">${t.categoria}</span>
-                                <span class="badge ${t.tipo}">${t.tipoPago}</span>
-                            </div>
-                        </div>
-                        <button class="btn-ver-detalle" data-index="${index}"><i class="fas fa-eye"></i></button>
-                    </div>
-                `;
-            });
-            mobileCardList.innerHTML = mobileHtml;
-
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    const idx = parseInt(this.dataset.index);
-                    if (modalDetalleOverlay.classList.contains('open')) {
-                        cerrarDetalle();
-                    }
-                    verifyPassword('eliminar este registro', () => {
-                        const trans = getTransactions();
-                        const removed = trans[idx];
-                        trans.splice(idx, 1);
-                        setTransactions(trans);
-                        renderTabla();
-                        renderDashboard();
-                        showToast(`Eliminado: ${removed.descripcion}`, 'fa-trash-alt', 'warning');
-                    });
-                });
-            });
-
-            document.querySelectorAll('.btn-ver-detalle').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    const idx = parseInt(this.dataset.index);
-                    abrirDetalle(idx);
-                });
-            });
-        }
-
-        // ========================================================================
-        // 15. DETALLE
-        // ========================================================================
-        function abrirDetalle(index) {
-            const transactions = getTransactions();
-            const t = transactions[index];
-            if (!t) return;
-            const perfil = getPerfil();
-            if (!perfil) return;
-            state.currentDetalleIndex = index;
-            const monedaReg = perfil.monedaReg || 'NIO';
-            const monedaView = perfil.monedaView || 'USD';
-            const simReg = obtenerSimbolo(monedaReg);
-            const simView = obtenerSimbolo(monedaView);
-            const signo = t.tipo === 'ingreso' ? '+' : '-';
-            let montoDisplay = `${signo} ${formatNumber(t.monto)} ${simReg}`;
-
-            let conversionInfo = '';
-            if (perfil.mostrarConversion !== 'no' && monedaView !== monedaReg) {
-                const valView = convertirMonto(t.monto, monedaReg, monedaView);
-                conversionInfo += `<div class="detalle-item"><span class="label">En ${monedaView}</span><span class="value">${formatNumber(valView)} ${simView}</span></div>`;
-            }
-
-            detalleTitle.textContent = `Detalle #${index+1}`;
-            detalleContent.innerHTML = `
-                <div class="detalle-item"><span class="label">Concepto</span><span class="value">${t.descripcion}</span></div>
-                <div class="detalle-item"><span class="label">Monto original</span><span class="value ${t.tipo}">${montoDisplay}</span></div>
-                <div class="detalle-item"><span class="label">Moneda</span><span class="value">${monedaReg}</span></div>
-                ${conversionInfo}
-                <div class="detalle-item"><span class="label">Categoría</span><span class="value">${t.categoria}</span></div>
-                <div class="detalle-item"><span class="label">Tipo de pago</span><span class="value">${t.tipoPago}</span></div>
-                <div class="detalle-item"><span class="label">Tipo</span><span class="value ${t.tipo}">${t.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}</span></div>
-                <div class="detalle-item"><span class="label">Fecha</span><span class="value">${new Date().toLocaleDateString()}</span></div>
-            `;
-            modalDetalleOverlay.classList.add('open');
-        }
-
-        function cerrarDetalle() { 
-            modalDetalleOverlay.classList.remove('open'); 
-        }
-
-        detalleCloseBtn.addEventListener('click', cerrarDetalle);
-        detalleCerrarBtn.addEventListener('click', cerrarDetalle);
-        modalDetalleOverlay.addEventListener('click', function(e) { if (e.target === this) cerrarDetalle(); });
-
-        detalleEliminarBtn.addEventListener('click', function() {
-            if (state.currentDetalleIndex < 0) return;
-            cerrarDetalle();
-            verifyPassword('eliminar este registro', () => {
-                const trans = getTransactions();
-                const removed = trans[state.currentDetalleIndex];
-                trans.splice(state.currentDetalleIndex, 1);
-                setTransactions(trans);
-                renderTabla();
-                renderDashboard();
-                showToast(`Eliminado: ${removed.descripcion}`, 'fa-trash-alt', 'warning');
-                state.currentDetalleIndex = -1;
-            });
-        });
-
-        // ========================================================================
-        // 16. ACTUALIZAR VISTAS PERFIL
-        // ========================================================================
-        function actualizarVistasPerfil() {
-            const perfil = getPerfil();
-            if (!perfil) return;
-            const simReg = obtenerSimbolo(perfil.monedaReg || 'NIO');
-            viewNombre.textContent = perfil.nombre || '—';
-            viewEdad.textContent = perfil.edad || '—';
-            viewEmail.textContent = perfil.email || '—';
-            viewCapitalBanco.textContent = formatNumber(perfil.capitalBanco || 0) + ' ' + simReg;
-            viewCapitalEfectivo.textContent = formatNumber(perfil.capitalEfectivo || 0) + ' ' + simReg;
-            viewCapitalTotal.textContent = formatNumber(getTotalCapital(perfil)) + ' ' + simReg;
-            viewMonedaReg.textContent = perfil.monedaReg + ' (' + simReg + ')';
-            viewMonedaView.textContent = perfil.monedaView + ' (' + obtenerSimbolo(perfil.monedaView) + ')';
-            viewTasa.textContent = '1 USD = ' + (perfil.tasa || 36.62).toFixed(2) + ' NIO';
-            viewConversion.textContent = perfil.mostrarConversion === 'si' ? 'Sí' : 'No';
-            const security = getSecurity();
-            viewSecurity.textContent = security ? 'Configurado ✓' : 'No configurado';
-            if (tasaDisplay) tasaDisplay.textContent = perfil.tasa || 36.62;
-            menuUserName.textContent = perfil.nombre || 'Usuario';
-        }
-
-        // ========================================================================
-        // 17. MODAL REGISTRO (con flujo mejorado)
-        // ========================================================================
-        let selectedTipo = null;
-
-        function mostrarFormularioRegistro(tipo) {
-            selectedTipo = tipo;
-            // Ocultar selector de tipo, mostrar formulario
-            registroTipoSelector.style.display = 'none';
-            formContainer.style.display = 'block';
-            
-            if (tipo === 'ingreso') {
-                modalTitle.textContent = 'Nuevo Ingreso';
-                btnAddModal.className = 'btn-add-modal';
-                btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir ingreso';
-            } else {
-                modalTitle.textContent = 'Nuevo Egreso';
-                btnAddModal.className = 'btn-add-modal egreso-btn';
-                btnAddModal.innerHTML = '<i class="fas fa-save"></i> Añadir egreso';
-            }
-            modalConcepto.value = '';
-            modalMonto.value = '';
-            modalCategoria.value = 'Comida';
-            modalPago.value = 'Efectivo';
-            setTimeout(() => modalConcepto.focus(), 100);
-        }
-
-        function volverAlSelector() {
-            selectedTipo = null;
-            registroTipoSelector.style.display = 'flex';
-            formContainer.style.display = 'none';
-            modalTitle.textContent = 'Nuevo registro';
-            tipoIngreso.classList.remove('selected', 'egreso-selected');
-            tipoEgreso.classList.remove('selected', 'egreso-selected');
-        }
-
-        tipoIngreso.addEventListener('click', function() {
-            document.querySelectorAll('.registro-tipo-selector button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
-            this.classList.add('selected');
-            mostrarFormularioRegistro('ingreso');
-        });
-
-        tipoEgreso.addEventListener('click', function() {
-            document.querySelectorAll('.registro-tipo-selector button').forEach(b => b.classList.remove('selected', 'egreso-selected'));
-            this.classList.add('selected', 'egreso-selected');
-            mostrarFormularioRegistro('egreso');
-        });
-
-        btnVolverTipo.addEventListener('click', function() {
-            volverAlSelector();
-        });
-
-        function openModal() {
-            if (!state.isLoggedIn) {
-                showToast('Debe iniciar sesión primero', 'fa-exclamation-triangle', 'warning');
-                loginOverlay.classList.add('open');
-                return;
-            }
-            modalOverlay.classList.add('open');
-            // Resetear estado
-            selectedTipo = null;
-            registroTipoSelector.style.display = 'flex';
-            formContainer.style.display = 'none';
-            tipoIngreso.classList.remove('selected', 'egreso-selected');
-            tipoEgreso.classList.remove('selected', 'egreso-selected');
-            modalTitle.textContent = 'Nuevo registro';
-            modalConcepto.value = '';
-            modalMonto.value = '';
-            modalCategoria.value = 'Comida';
-            modalPago.value = 'Efectivo';
-        }
-
-        function closeModal() { 
-            modalOverlay.classList.remove('open');
-            // Resetear al cerrar
-            setTimeout(() => {
-                registroTipoSelector.style.display = 'flex';
-                formContainer.style.display = 'none';
-                selectedTipo = null;
-                tipoIngreso.classList.remove('selected', 'egreso-selected');
-                tipoEgreso.classList.remove('selected', 'egreso-selected');
-                modalTitle.textContent = 'Nuevo registro';
-            }, 100);
-        }
-
-        btnAbrirModal.addEventListener('click', openModal);
-        modalCloseBtn.addEventListener('click', closeModal);
-        modalOverlay.addEventListener('click', function(e) { if (e.target === this) closeModal(); });
-
-        formModal.addEventListener('submit', function(e) {
-            e.preventDefault();
-            if (!state.isLoggedIn) {
-                showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning');
-                loginOverlay.classList.add('open');
-                return;
-            }
-            if (!selectedTipo) {
-                showToast('Seleccione Ingreso o Egreso', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            const concepto = modalConcepto.value.trim();
-            const monto = parseFloat(modalMonto.value);
-            if (!concepto || isNaN(monto) || monto <= 0) {
-                showToast('Concepto y monto válido requerido', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            const categoria = modalCategoria.value;
-            const pago = modalPago.value;
-            const tipo = selectedTipo;
-
-            const perfil = getPerfil();
-            if (tipo === 'egreso') {
-                let capitalDisponible = 0;
-                if (pago === 'Efectivo') {
-                    capitalDisponible = perfil.capitalEfectivo || 0;
-                } else {
-                    capitalDisponible = perfil.capitalBanco || 0;
-                }
-                if (capitalDisponible < monto) {
-                    const sim = obtenerSimbolo(perfil?.monedaReg || 'NIO');
-                    showToast(`No hay suficiente capital en ${pago}. Disponible: ${formatNumber(capitalDisponible)} ${sim}`, 'fa-exclamation-triangle', 'warning');
-                    return;
-                }
-                if (pago === 'Efectivo') {
-                    perfil.capitalEfectivo = (perfil.capitalEfectivo || 0) - monto;
-                } else {
-                    perfil.capitalBanco = (perfil.capitalBanco || 0) - monto;
-                }
-                setPerfil(perfil);
-            } else {
-                perfil.capitalEfectivo = (perfil.capitalEfectivo || 0) + monto;
-                setPerfil(perfil);
-            }
-
-            const trans = getTransactions();
-            const idCounter = getIdCounter();
-            trans.push({
-                id: idCounter,
-                descripcion: concepto,
-                monto: monto,
-                categoria: categoria,
-                tipoPago: pago,
-                tipo: tipo
-            });
-            setTransactions(trans);
-            setIdCounter(idCounter + 1);
-
-            renderTabla();
-            renderDashboard();
-            actualizarVistasPerfil();
-            const sim = obtenerSimbolo(perfil?.monedaReg || 'NIO');
-            showToast(`${tipo === 'ingreso' ? 'Ingreso' : 'Egreso'} registrado: ${concepto} (${formatNumber(monto)} ${sim})`, 'fa-check-circle', 'success');
-            closeModal();
-        });
-
-        // ========================================================================
-        // 18. MODALES EDICIÓN
-        // ========================================================================
-        function verificarYEditar(action, callback) {
-            if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
-            const security = getSecurity();
-            if (!security) { 
-                showToast('Configure un código de seguridad primero', 'fa-exclamation-triangle', 'warning'); 
-                return; 
-            }
-            verifyPassword(action, callback);
-        }
-
-        $('btnEditPersonal').addEventListener('click', function() {
-            verificarYEditar('editar datos personales', () => {
-                const perfil = getPerfil();
-                if (!perfil) return;
-                editNombre.value = perfil.nombre || '';
-                editEdad.value = perfil.edad || '';
-                editEmail.value = perfil.email || '';
-                modalEditPersonal.classList.add('open');
-            });
-        });
-
-        closeEditPersonal.addEventListener('click', () => modalEditPersonal.classList.remove('open'));
-        modalEditPersonal.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
-
-        formEditPersonal.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const perfil = getPerfil();
-            if (!perfil) return;
-            perfil.nombre = editNombre.value.trim();
-            perfil.edad = editEdad.value.trim();
-            perfil.email = editEmail.value.trim();
-            setPerfil(perfil);
-            modalEditPersonal.classList.remove('open');
-            actualizarVistasPerfil();
-            renderDashboard();
-            showToast('Datos personales actualizados', 'fa-check-circle', 'success');
-        });
-
-        $('btnEditCapital').addEventListener('click', function() {
-            verificarYEditar('editar capital', () => {
-                const perfil = getPerfil();
-                if (!perfil) return;
-                editCapitalBanco.value = perfil.capitalBanco || 0;
-                editCapitalEfectivo.value = perfil.capitalEfectivo || 0;
-                modalEditCapital.classList.add('open');
-            });
-        });
-
-        closeEditCapital.addEventListener('click', () => modalEditCapital.classList.remove('open'));
-        modalEditCapital.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
-
-        formEditCapital.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const perfil = getPerfil();
-            if (!perfil) return;
-            perfil.capitalBanco = parseFloat(editCapitalBanco.value) || 0;
-            perfil.capitalEfectivo = parseFloat(editCapitalEfectivo.value) || 0;
-            setPerfil(perfil);
-            modalEditCapital.classList.remove('open');
-            actualizarVistasPerfil();
-            renderDashboard();
-            showToast('Capital actualizado', 'fa-check-circle', 'success');
-        });
-
-        $('btnEditCurrency').addEventListener('click', function() {
-            verificarYEditar('editar configuración de monedas', () => {
-                const perfil = getPerfil();
-                if (!perfil) return;
-                editMonedaReg.value = perfil.monedaReg || 'NIO';
-                editMonedaView.value = perfil.monedaView || 'USD';
-                editTasa.value = perfil.tasa || 36.62;
-                editConversion.value = perfil.mostrarConversion || 'si';
-                modalEditCurrency.classList.add('open');
-            });
-        });
-
-        closeEditCurrency.addEventListener('click', () => modalEditCurrency.classList.remove('open'));
-        modalEditCurrency.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
-
-        formEditCurrency.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const perfil = getPerfil();
-            if (!perfil) return;
-            perfil.monedaReg = editMonedaReg.value;
-            perfil.monedaView = editMonedaView.value;
-            perfil.tasa = parseFloat(editTasa.value) || 36.62;
-            perfil.mostrarConversion = editConversion.value;
-            setPerfil(perfil);
-            modalEditCurrency.classList.remove('open');
-            actualizarVistasPerfil();
-            renderTabla();
-            renderDashboard();
-            showToast('Configuración de monedas actualizada', 'fa-check-circle', 'success');
-        });
-
-        $('btnSetSecurity').addEventListener('click', function() {
-            if (!state.isLoggedIn) { showToast('Debe iniciar sesión', 'fa-exclamation-triangle', 'warning'); return; }
-            modalSetSecurity.classList.add('open');
-            editCurrentPass.value = '';
-            editSecurityPass.value = '';
-            editSecurityPassConfirm.value = '';
-        });
-
-        closeSetSecurity.addEventListener('click', () => modalSetSecurity.classList.remove('open'));
-        modalSetSecurity.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
-
-        formSetSecurity.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const current = editCurrentPass.value.trim();
-            const newPass = editSecurityPass.value.trim();
-            const confirm = editSecurityPassConfirm.value.trim();
-            const security = getSecurity();
-
-            if (!security) {
-                if (newPass.length < 4) {
-                    showToast('El código debe tener al menos 4 caracteres', 'fa-exclamation-triangle', 'warning');
-                    return;
-                }
-                if (newPass !== confirm) {
-                    showToast('Los códigos no coinciden', 'fa-exclamation-triangle', 'warning');
-                    return;
-                }
-                setSecurity(newPass);
-                modalSetSecurity.classList.remove('open');
-                actualizarVistasPerfil();
-                showToast('Código de seguridad configurado', 'fa-check-circle', 'success');
-                return;
-            }
-
-            if (current !== security && current !== 'COD-2004') {
-                showToast('Código actual incorrecto', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            if (newPass.length < 4) {
-                showToast('El nuevo código debe tener al menos 4 caracteres', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            if (newPass !== confirm) {
-                showToast('Los códigos no coinciden', 'fa-exclamation-triangle', 'warning');
-                return;
-            }
-            setSecurity(newPass);
-            modalSetSecurity.classList.remove('open');
-            actualizarVistasPerfil();
-            showToast('Código de seguridad actualizado', 'fa-check-circle', 'success');
-        });
-
-        $('btnClearAllData').addEventListener('click', function() {
-            const trans = getTransactions();
-            if (trans.length === 0) { showToast('No hay registros para eliminar', 'fa-info-circle', 'warning'); return; }
-            verifyPassword('eliminar TODOS los registros', () => {
-                setTransactions([]);
-                renderTabla();
-                renderDashboard();
-                showToast('Todos los registros eliminados', 'fa-trash-alt', 'warning');
-            });
-        });
-
-        $('btnDeleteAccount').addEventListener('click', function() {
-            verifyPassword('eliminar su cuenta', () => {
-                if (confirm('¿Está seguro de eliminar su cuenta? Se perderán todos los datos.')) {
-                    const user = state.currentUser;
-                    if (user && state.users[user]) {
-                        delete state.users[user];
-                        saveUsers();
-                    }
-                    state.isLoggedIn = false;
-                    state.currentUser = null;
-                    window._perfilVerificado = false;
-                    showToast('Cuenta eliminada', 'fa-user-slash', 'warning');
-                    loginOverlay.classList.add('open');
-                    welcomeScreen.style.display = 'none';
-                }
-            });
-        });
-
-        // ========================================================================
-        // 19. DEMO (solo se carga una vez por usuario)
-        // ========================================================================
-        function loadDemo(user) {
-            const trans = state.users[user].transactions || [];
-            if (trans.length > 0) return;
-            
-            // Solo cargar demo si no se ha cargado antes
-            if (state.demoLoaded[user]) return;
-            
-            const demo = [
-                { desc: 'Comida supermercado', monto: 4500, categoria: 'Comida', tipoPago: 'Tarjeta', tipo: 'egreso' },
-                { desc: 'Gasolina', monto: 3800, categoria: 'Transporte', tipoPago: 'Efectivo', tipo: 'egreso' },
-                { desc: 'Depósito ahorro', monto: 12000, categoria: 'Ahorro', tipoPago: 'Tarjeta', tipo: 'ingreso' },
-                { desc: 'Cine', monto: 2250, categoria: 'Entretenimiento', tipoPago: 'Efectivo', tipo: 'egreso' },
-                { desc: 'Devolución préstamo', monto: 6000, categoria: 'Otros', tipoPago: 'Tarjeta', tipo: 'ingreso' }
-            ];
-            demo.forEach(item => {
-                trans.push({
-                    id: state.users[user].idCounter || 0,
-                    descripcion: item.desc,
-                    monto: item.monto,
-                    categoria: item.categoria,
-                    tipoPago: item.tipoPago,
-                    tipo: item.tipo
-                });
-                state.users[user].idCounter = (state.users[user].idCounter || 0) + 1;
-            });
-            state.demoLoaded[user] = true;
-            state.users[user].demoLoaded = true;
-            saveUsers();
-        }
-
-        // ========================================================================
-        // 20. INICIALIZAR
-        // ========================================================================
-        const saved = localStorage.getItem('fincontrol_users');
-        if (saved) {
-            state.users = JSON.parse(saved);
-        }
-
-        let sessionFound = false;
-        for (const [user, data] of Object.entries(state.users)) {
-            if (data.session) {
-                state.currentUser = user;
-                state.isLoggedIn = true;
-                state.welcomeShownGlobal = data.welcomeShown || false;
-                state.demoLoaded[user] = data.demoLoaded || false;
-                sessionFound = true;
-                break;
-            }
-        }
-
-        if (sessionFound) {
-            loginOverlay.classList.remove('open');
-            if (getTransactions().length === 0 && !getDemoLoaded()) {
-                loadDemo(state.currentUser);
-                setDemoLoaded(true);
-            }
-            afterLogin();
-        } else {
-            loginOverlay.classList.add('open');
-            state.isLoggedIn = false;
-            state.currentUser = null;
-        }
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                if (modalDetalleOverlay.classList.contains('open')) cerrarDetalle();
-                if (modalOverlay.classList.contains('open')) closeModal();
-                if (modalEditPersonal.classList.contains('open')) modalEditPersonal.classList.remove('open');
-                if (modalEditCapital.classList.contains('open')) modalEditCapital.classList.remove('open');
-                if (modalEditCurrency.classList.contains('open')) modalEditCurrency.classList.remove('open');
-                if (modalSetSecurity.classList.contains('open')) modalSetSecurity.classList.remove('open');
-                if (modalSecurityOverlay.classList.contains('open')) cancelSecurity();
-                if (menuSidebar.classList.contains('open')) toggleMenu(false);
-            }
-        });
-
-        console.log('🔐 FinControl Pro - Código especial: COD-2004');
-        console.log('💰 Tasas: 1 USD = 36.62 NIO');
-        console.log('🏦 Capital dividido en Banco y Efectivo');
-
-        window.addEventListener('resize', function() {
-            if (window.innerWidth >= 600 && menuSidebar.classList.contains('open')) {
-                toggleMenu(false);
-            }
-        });
-
-    })();
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: videoConstraints
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    // UI
+    placeholder.style.display = 'none';
+    guides.classList.add('active');
+    btnShutter.disabled = false;
+    btnSwitchCam.disabled = false;
+    setStatus('✅ Cámara activa. Encuadra el documento y presiona 📸', 'ok');
+
+    // Listar cámaras (tras el permiso ya tienen nombre)
+    await listCameras();
+    // Si hay varias, permitir cambiar
+    if (availableCameras.length > 1) btnSwitchCam.disabled = false;
+
+  } catch (err) {
+    console.error(err);
+    setStatus(explainError(err), 'error');
+    btnShutter.disabled = true;
+    btnSwitchCam.disabled = true;
+  }
+}
+
+async function listCameras() {
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    availableCameras = devices.filter(d => d.kind === 'videoinput');
+    if (availableCameras.length > 0) {
+      cameraSelect.innerHTML =
+        '<option value="">Predeterminada (trasera)</option>' +
+        availableCameras.map((c, i) =>
+          `<option value="${c.deviceId}">${c.label || 'Cámara ' + (i + 1)}</option>`
+        ).join('');
+    }
+  } catch (_) {}
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  video.srcObject = null;
+  guides.classList.remove('active');
+  placeholder.style.display = 'flex';
+  btnShutter.disabled = true;
+  btnSwitchCam.disabled = true;
+}
+
+async function switchCamera() {
+  if (availableCameras.length < 2) return;
+  currentDeviceIndex = (currentDeviceIndex + 1) % availableCameras.length;
+  const cam = availableCameras[currentDeviceIndex];
+  stopCamera();
+  await startCamera(cam.deviceId);
+  setStatus(`📷 Cambiado a: ${cam.label || 'Cámara ' + (currentDeviceIndex + 1)}`, 'info');
+}
+
+btnSwitchCam.addEventListener('click', switchCamera);
+
+cameraSelect.addEventListener('change', async () => {
+  const id = cameraSelect.value;
+  stopCamera();
+  await startCamera(id || null);
+});
+
+/* ============================================================
+   TOUCH: evitar zoom accidental
+============================================================ */
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+/* ============================================================
+   VISIBILITY: liberar cámara en segundo plano
+============================================================ */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+    }
+    setStatus('⏸️ Cámara pausada (app en segundo plano). Toca 📸 para reanudar.', 'info');
+  } else {
+    // Reanudar si había cámara activa
+    if (!stream && availableCameras.length >= 0) {
+      // No reiniciamos automáticamente (podría requerir permiso de nuevo)
+      setStatus('Toca 📸 para activar la cámara nuevamente.', 'info');
+    }
+  }
+});
+
+/* ============================================================
+   PROCESAMIENTO DE IMAGEN
+============================================================ */
+function captureFrame() {
+  const c = document.createElement('canvas');
+  c.width = video.videoWidth;
+  c.height = video.videoHeight;
+  c.getContext('2d').drawImage(video, 0, 0);
+  return c;
+}
+
+function boxBlur(gray, w, h, radius) {
+  const out = new Float32Array(w * h);
+  const r = Math.max(1, Math.floor(radius));
+  const tmp = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    let sum = 0; const row = y * w;
+    for (let x = -r; x <= r; x++) sum += gray[row + Math.min(w - 1, Math.max(0, x))];
+    const div = 2 * r + 1;
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = sum / div;
+      const xOut = Math.max(0, x - r);
+      const xIn = Math.min(w - 1, x + r + 1);
+      sum += gray[row + xIn] - gray[row + xOut];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let sum = 0;
+    for (let y = -r; y <= r; y++) sum += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+    const div = 2 * r + 1;
+    for (let y = 0; y < h; y++) {
+      out[y * w + x] = sum / div;
+      const yOut = Math.max(0, y - r);
+      const yIn = Math.min(h - 1, y + r + 1);
+      sum += tmp[yIn * w + x] - tmp[yOut * w + x];
+    }
+  }
+  return out;
+}
+
+function detectDocumentQuad(canvas) {
+  const ctx = canvas.getContext('2d');
+  const { width, height } = canvas;
+  const img = ctx.getImageData(0, 0, width, height);
+  const d = img.data;
+
+  const gray = new Float32Array(width * height);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++)
+    gray[j] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+
+  const blurred = boxBlur(gray, width, height, Math.max(2, Math.floor(width / 200)));
+
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < blurred.length; i++) hist[Math.min(255, blurred[i] | 0)]++;
+  const total = blurred.length;
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, maxVar = 0, threshold = 128;
+  for (let i = 0; i < 256; i++) {
+    wB += hist[i]; if (wB === 0) continue;
+    const wF = total - wB; if (wF === 0) break;
+    sumB += i * hist[i];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > maxVar) { maxVar = between; threshold = i; }
+  }
+
+  const colSum = new Uint32Array(width);
+  const rowSum = new Uint32Array(height);
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      if (blurred[row + x] > threshold) { colSum[x]++; rowSum[y]++; }
+    }
+  }
+
+  const findRange = (arr, len, ratio = 0.35) => {
+    let max = 0;
+    for (let i = 0; i < len; i++) if (arr[i] > max) max = arr[i];
+    if (max === 0) return null;
+    const th = max * ratio;
+    let start = 0, end = len - 1;
+    while (start < len && arr[start] < th) start++;
+    while (end > start && arr[end] < th) end--;
+    if (end - start < len * 0.2) return null;
+    return { start, end };
+  };
+
+  const xr = findRange(colSum, width);
+  const yr = findRange(rowSum, height);
+  if (!xr || !yr) return null;
+
+  const pad = Math.min(width, height) * 0.005;
+  const x1 = Math.max(0, xr.start - pad);
+  const y1 = Math.max(0, yr.start - pad);
+  const x2 = Math.min(width, xr.end + pad);
+  const y2 = Math.min(height, yr.end + pad);
+
+  if ((x2 - x1) < width * 0.25 || (y2 - y1) < height * 0.25) return null;
+
+  return [
+    { x: x1, y: y1 }, { x: x2, y: y1 },
+    { x: x2, y: y2 }, { x: x1, y: y2 }
+  ];
+}
+
+function computeHomography(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const { x, y } = src[i];
+    const { x: X, y: Y } = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -X * x, -X * y]); b.push(X);
+    A.push([0, 0, 0, x, y, 1, -Y * x, -Y * y]); b.push(Y);
+  }
+  const n = 8;
+  for (let i = 0; i < n; i++) {
+    let maxRow = i;
+    for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+    [A[i], A[maxRow]] = [A[maxRow], A[i]];
+    [b[i], b[maxRow]] = [b[maxRow], b[i]];
+    if (Math.abs(A[i][i]) < 1e-10) return null;
+    for (let k = i + 1; k < n; k++) {
+      const f = A[k][i] / A[i][i];
+      for (let j = i; j < n; j++) A[k][j] -= f * A[i][j];
+      b[k] -= f * b[i];
+    }
+  }
+  const h = new Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    let s = b[i];
+    for (let j = i + 1; j < n; j++) s -= A[i][j] * h[j];
+    h[i] = s / A[i][i];
+  }
+  return [...h, 1];
+}
+
+function warpPerspective(sourceCanvas, quad, outW, outH) {
+  const src = sourceCanvas.getContext('2d').getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+  const sw = sourceCanvas.width, sh = sourceCanvas.height;
+  const dst = new ImageData(outW, outH);
+  const sd = src.data, dd = dst.data;
+
+  const dstPts = [
+    { x: 0, y: 0 }, { x: outW - 1, y: 0 },
+    { x: outW - 1, y: outH - 1 }, { x: 0, y: outH - 1 }
+  ];
+  const H = computeHomography(dstPts, quad);
+  if (!H) return null;
+
+  for (let y = 0; y < outH; y++) {
+    for (let x = 0; x < outW; x++) {
+      const w = H[6] * x + H[7] * y + H[8];
+      const sx = (H[0] * x + H[1] * y + H[2]) / w;
+      const sy = (H[3] * x + H[4] * y + H[5]) / w;
+      const ix = Math.round(sx), iy = Math.round(sy);
+      const di = (y * outW + x) * 4;
+      if (ix >= 0 && ix < sw && iy >= 0 && iy < sh) {
+        const si = (iy * sw + ix) * 4;
+        dd[di] = sd[si]; dd[di + 1] = sd[si + 1]; dd[di + 2] = sd[si + 2]; dd[di + 3] = 255;
+      } else {
+        dd[di] = dd[di + 1] = dd[di + 2] = 255; dd[di + 3] = 255;
+      }
+    }
+  }
+  const out = document.createElement('canvas');
+  out.width = outW; out.height = outH;
+  out.getContext('2d').putImageData(dst, 0, 0);
+  return out;
+}
+
+function autoRotateIfLandscape(canvas) {
+  if (canvas.width <= canvas.height) return canvas;
+  const out = document.createElement('canvas');
+  out.width = canvas.height;
+  out.height = canvas.width;
+  const ctx = out.getContext('2d');
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
+function cropCanvas(sourceCanvas, quad) {
+  if (!quad) return sourceCanvas;
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const wTop = dist(quad[0], quad[1]);
+  const wBot = dist(quad[3], quad[2]);
+  const hLeft = dist(quad[0], quad[3]);
+  const hRight = dist(quad[1], quad[2]);
+  let outW = Math.round((wTop + wBot) / 2);
+  let outH = Math.round((hLeft + hRight) / 2);
+  const maxDim = 2000;
+  const scale = Math.min(1, maxDim / Math.max(outW, outH));
+  outW = Math.round(outW * scale);
+  outH = Math.round(outH * scale);
+  return warpPerspective(sourceCanvas, quad, outW, outH);
+}
+
+function enhanceImage(canvas, opts) {
+  const ctx = canvas.getContext('2d');
+  const { width, height } = canvas;
+  const img = ctx.getImageData(0, 0, width, height);
+  const d = img.data;
+  const W = width, H = height;
+
+  const gray = new Float32Array(W * H);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++)
+    gray[j] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+
+  const bgRadius = Math.max(15, Math.floor(Math.min(W, H) / 12));
+  const bg = boxBlur(gray, W, H, bgRadius);
+  const flat = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    const denom = Math.max(1, bg[i]);
+    flat[i] = Math.min(255, (gray[i] / denom) * 255);
+  }
+
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < flat.length; i++) hist[Math.min(255, flat[i] | 0)]++;
+  const total = flat.length;
+  let lo = 0, hi = 255, acc = 0;
+  for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= total * 0.02) { lo = i; break; } }
+  acc = 0;
+  for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= total * 0.02) { hi = i; break; } }
+  if (hi <= lo) { lo = 0; hi = 255; }
+  const range = hi - lo;
+
+  const blurSmall = boxBlur(flat, W, H, 1);
+  const sharpAmount = opts.sharpness / 100;
+  const brightness = opts.brightness;
+  const contrast = opts.contrast;
+
+  const applyContrast = (v) => {
+    const c = (contrast / 100) + 1;
+    return Math.max(0, Math.min(255, (v - 128) * c + 128 + brightness));
+  };
+
+  if (opts.mode === 'color') {
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+      const lumFlat = flat[j], lumOrig = gray[j];
+      let lumFinal = (lumFlat - lo) * 255 / range + sharpAmount * (lumFlat - blurSmall[j]);
+      lumFinal = applyContrast(Math.max(0, Math.min(255, lumFinal)));
+      for (let c = 0; c < 3; c++)
+        d[i + c] = Math.max(0, Math.min(255, d[i + c] * (lumFinal / Math.max(1, lumOrig))));
+    }
+  } else if (opts.mode === 'gray') {
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+      let v = (flat[j] - lo) * 255 / range + sharpAmount * (flat[j] - blurSmall[j]);
+      v = applyContrast(Math.max(0, Math.min(255, v)));
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+  } else {
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+      let v = (flat[j] - lo) * 255 / range + sharpAmount * (flat[j] - blurSmall[j]);
+      v = applyContrast(Math.max(0, Math.min(255, v)));
+      const t = v / 255;
+      const s = t * t * (3 - 2 * t);
+      v = Math.round(s * 255);
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+  }
+
+  if (opts.bw) {
+    const integral = new Float64Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) {
+      let rowSum = 0;
+      for (let x = 0; x < W; x++) {
+        rowSum += flat[y * W + x];
+        integral[(y + 1) * (W + 1) + (x + 1)] = integral[y * (W + 1) + (x + 1)] + rowSum;
+      }
+    }
+    const win = Math.max(41, Math.floor(Math.min(W, H) / 10));
+    const half = win >> 1;
+    const C = opts.threshold;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const x1 = Math.max(0, x - half), y1 = Math.max(0, y - half);
+        const x2 = Math.min(W - 1, x + half), y2 = Math.min(H - 1, y + half);
+        const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+        const sum =
+          integral[(y2 + 1) * (W + 1) + (x2 + 1)] -
+          integral[y1 * (W + 1) + (x2 + 1)] -
+          integral[(y2 + 1) * (W + 1) + x1] +
+          integral[y1 * (W + 1) + x1];
+        const mean = sum / area;
+        const idx = (y * W + x) * 4;
+        const grayV = d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114;
+        const v = grayV > mean - C ? 255 : 0;
+        d[idx] = d[idx + 1] = d[idx + 2] = v;
+      }
+    }
+  }
+
+  for (let i = 3; i < d.length; i += 4) d[i] = 255;
+  ctx.putImageData(img, 0, 0);
+}
+
+/* ============================================================
+   SHUTTER (ESCANEAR)
+============================================================ */
+btnShutter.addEventListener('click', async () => {
+  // Si no hay cámara activa, activarla
+  if (!stream) {
+    await startCamera(cameraSelect.value || null);
+    return;
+  }
+
+  setStatus('Procesando imagen...', 'info');
+
+  // Pequeño delay para que la UI muestre el estado
+  setTimeout(() => {
+    try {
+      const frame = captureFrame();
+      const quad = optAuto.checked ? detectDocumentQuad(frame) : null;
+      let cropped;
+
+      if (quad && optPerspective.checked) {
+        cropped = cropCanvas(frame, quad);
+      } else if (quad) {
+        const xs = quad.map(p => p.x), ys = quad.map(p => p.y);
+        const bx = Math.min(...xs), by = Math.min(...ys);
+        const bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+        const out = document.createElement('canvas');
+        const maxDim = 2000;
+        const scale = Math.min(1, maxDim / Math.max(bw, bh));
+        out.width = Math.round(bw * scale);
+        out.height = Math.round(bh * scale);
+        const ctx = out.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(frame, bx, by, bw, bh, 0, 0, out.width, out.height);
+        cropped = out;
+      } else {
+        cropped = frame;
+      }
+
+      if (optAutoRotate.checked) cropped = autoRotateIfLandscape(cropped);
+
+      const opts = {
+        mode: optMode.value,
+        bw: optBw.checked,
+        brightness: parseInt(optBrightness.value),
+        contrast: parseInt(optContrast.value),
+        sharpness: parseInt(optSharpness.value),
+        threshold: parseInt(optThreshold.value)
+      };
+      enhanceImage(cropped, opts);
+
+      const dataUrl = cropped.toDataURL('image/jpeg', 0.95);
+      pendingResult = { dataUrl, width: cropped.width, height: cropped.height };
+
+      // Mostrar modal de resultado
+      resultImg.src = dataUrl;
+      const detected = quad ? 'Documento detectado ✓' : 'Sin detección (imagen completa)';
+      resultInfo.textContent = `${detected} · ${cropped.width}×${cropped.height} px`;
+      resultModal.classList.add('visible');
+
+      setStatus('✅ Foto lista. Guarda la página o descarta.', 'ok');
+    } catch (err) {
+      console.error(err);
+      setStatus('❌ Error procesando: ' + err.message, 'error');
+    }
+  }, 30);
+});
+
+/* ============================================================
+   MODAL RESULTADO
+============================================================ */
+btnCloseResult.addEventListener('click', () => {
+  resultModal.classList.remove('visible');
+  pendingResult = null;
+  setStatus('Foto descartada. Listo para escanear de nuevo.', 'info');
+});
+
+btnKeepResult.addEventListener('click', () => {
+  if (!pendingResult) return;
+  pages.push(pendingResult);
+  renderPages();
+  btnPdf.disabled = false;
+  resultModal.classList.remove('visible');
+  pendingResult = null;
+  setStatus(`✅ Página guardada. Total: ${pages.length} página(s).`, 'ok');
+});
+
+/* ============================================================
+   PÁGINAS
+============================================================ */
+function renderPages() {
+  if (pages.length === 0) {
+    pagesStrip.classList.remove('visible');
+    pagesStrip.innerHTML = '';
+    return;
+  }
+  pagesStrip.classList.add('visible');
+  pagesStrip.innerHTML = pages.map((p, i) => `
+    <div class="page-thumb" data-index="${i}">
+      <img src="${p.dataUrl}" alt="Página ${i + 1}">
+      <span class="num">${i + 1}</span>
+      <button class="remove" data-index="${i}" title="Eliminar">×</button>
+    </div>
+  `).join('');
+
+  pagesStrip.querySelectorAll('.remove').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(e.target.dataset.index);
+      pages.splice(idx, 1);
+      renderPages();
+      btnPdf.disabled = pages.length === 0;
+      setStatus(`Página eliminada. Total: ${pages.length} página(s).`, 'info');
+    });
+  });
+
+  pagesStrip.querySelectorAll('.page-thumb').forEach(thumb => {
+    thumb.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove')) return;
+      const idx = parseInt(thumb.dataset.index);
+      const p = pages[idx];
+      resultImg.src = p.dataUrl;
+      resultInfo.textContent = `Página ${idx + 1} · ${p.width}×${p.height} px`;
+      btnKeepResult.textContent = 'Cerrar';
+      btnKeepResult.onclick = () => {
+        resultModal.classList.remove('visible');
+        btnKeepResult.textContent = 'Guardar página';
+        btnKeepResult.onclick = null;
+      };
+      resultModal.classList.add('visible');
+    });
+  });
+}
+
+/* ============================================================
+   GENERADOR DE PDF MULTI-PÁGINA
+============================================================ */
+function dataUrlToBytes(dataUrl) {
+  const base64 = dataUrl.split(',')[1];
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function strToBytes(str) {
+  const bytes = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xff;
+  return bytes;
+}
+
+function concatBytes(...arrays) {
+  let total = 0;
+  for (const a of arrays) total += a.length;
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const a of arrays) { out.set(a, offset); offset += a.length; }
+  return out;
+}
+
+function getJpegSize(bytes) {
+  let i = 2;
+  while (i < bytes.length) {
+    if (bytes[i] !== 0xFF) { i++; continue; }
+    const marker = bytes[i + 1];
+    if (marker >= 0xC0 && marker <= 0xCF &&
+        marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+      const height = (bytes[i + 5] << 8) | bytes[i + 6];
+      const width  = (bytes[i + 7] << 8) | bytes[i + 8];
+      return { width, height };
+    }
+    const len = (bytes[i + 2] << 8) | bytes[i + 3];
+    i += 2 + len;
+  }
+  throw new Error('No se pudo leer el tamaño del JPEG');
+}
+
+function buildMultiPagePdf(images) {
+  const pageW = 595.28, pageH = 841.89, margin = 15;
+  const n = images.length;
+  const totalObjs = 2 + n * 3;
+  const objs = new Array(totalObjs + 1);
+
+  objs[1] = strToBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+
+  const kids = [];
+  for (let i = 0; i < n; i++) kids.push(`${3 + i * 3} 0 R`);
+  objs[2] = strToBytes(
+    `2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>\nendobj\n`
+  );
+
+  for (let i = 0; i < n; i++) {
+    const { jpegBytes, imgW, imgH } = images[i];
+    const pageNum    = 3 + i * 3;
+    const contentNum = 3 + i * 3 + 1;
+    const imageNum   = 3 + i * 3 + 2;
+
+    const maxW = pageW - margin * 2;
+    const maxH = pageH - margin * 2;
+    const ratio = Math.min(maxW / imgW, maxH / imgH);
+    const drawW = imgW * ratio;
+    const drawH = imgH * ratio;
+    const x = (pageW - drawW) / 2;
+    const y = (pageH - drawH) / 2;
+
+    const contentStream =
+      `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+    const contentBytes = strToBytes(contentStream);
+
+    objs[pageNum] = strToBytes(
+      `${pageNum} 0 obj\n` +
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+      `/Resources << /XObject << /Im0 ${imageNum} 0 R >> >> ` +
+      `/Contents ${contentNum} 0 R >>\nendobj\n`
+    );
+
+    objs[contentNum] = concatBytes(
+      strToBytes(`${contentNum} 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`),
+      contentBytes,
+      strToBytes(`endstream\nendobj\n`)
+    );
+
+    objs[imageNum] = concatBytes(
+      strToBytes(
+        `${imageNum} 0 obj\n` +
+        `<< /Type /XObject /Subtype /Image ` +
+        `/Width ${imgW} /Height ${imgH} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 ` +
+        `/Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+      ),
+      jpegBytes,
+      strToBytes(`\nendstream\nendobj\n`)
+    );
+  }
+
+  const header = strToBytes(`%PDF-1.4\n%\xE2\xE3\xCF\xD3\n`);
+  const chunks = [header];
+  const offsets = new Array(totalObjs + 1);
+  let currentOffset = header.length;
+
+  for (let i = 1; i <= totalObjs; i++) {
+    if (!objs[i]) throw new Error(`Objeto PDF ${i} no definido`);
+    offsets[i] = currentOffset;
+    chunks.push(objs[i]);
+    currentOffset += objs[i].length;
+  }
+
+  const xrefStart = currentOffset;
+  let xref = `xref\n0 ${totalObjs + 1}\n`;
+  xref += `0000000000 65535 f \n`;
+  for (let i = 1; i <= totalObjs; i++) {
+    xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  }
+  xref += `trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\n`;
+  xref += `startxref\n${xrefStart}\n%%EOF\n`;
+  chunks.push(strToBytes(xref));
+
+  return concatBytes(...chunks);
+}
+
+btnPdf.addEventListener('click', () => {
+  if (pages.length === 0) return;
+  try {
+    setStatus('Generando PDF...', 'info');
+    const images = pages.map(p => {
+      const jpegBytes = dataUrlToBytes(p.dataUrl);
+      const { width, height } = getJpegSize(jpegBytes);
+      return { jpegBytes, imgW: width, imgH: height };
+    });
+    const pdfBytes = buildMultiPagePdf(images);
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `escaneo_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus(`📄 PDF descargado (${pages.length} página(s)).`, 'ok');
+  } catch (err) {
+    console.error(err);
+    setStatus('❌ No se pudo generar el PDF: ' + err.message, 'error');
+  }
+});
+
+/* ============================================================
+   RESET
+============================================================ */
+btnReset.addEventListener('click', () => {
+  stopCamera();
+  pages = [];
+  renderPages();
+  btnPdf.disabled = true;
+  setStatus('Todo reiniciado. Toca 📸 para activar la cámara.', 'info');
+});
+
+/* ============================================================
+   MODAL DE AJUSTES
+============================================================ */
+btnSettings.addEventListener('click', () => {
+  settingsOverlay.classList.add('visible');
+});
+btnCloseSettings.addEventListener('click', () => {
+  settingsOverlay.classList.remove('visible');
+});
+btnCloseSettings2.addEventListener('click', () => {
+  settingsOverlay.classList.remove('visible');
+});
+btnApplySettings.addEventListener('click', () => {
+  settingsOverlay.classList.remove('visible');
+  setStatus('Ajustes aplicados. Escanea de nuevo para ver los cambios.', 'ok');
+});
+settingsOverlay.addEventListener('click', (e) => {
+  if (e.target === settingsOverlay) settingsOverlay.classList.remove('visible');
+});
+
+/* ============================================================
+   SLIDERS
+============================================================ */
+optBrightness.addEventListener('input', () => valBrightness.textContent = optBrightness.value);
+optContrast.addEventListener('input', () => valContrast.textContent = optContrast.value);
+optSharpness.addEventListener('input', () => valSharpness.textContent = optSharpness.value);
+optThreshold.addEventListener('input', () => valThreshold.textContent = optThreshold.value);
+
+/* ============================================================
+   INICIALIZACIÓN
+============================================================ */
+window.addEventListener('load', () => {
+  const ctxError = checkContext();
+  if (ctxError) setStatus(ctxError, 'error');
+});
 </script>
 </body>
 </html>
