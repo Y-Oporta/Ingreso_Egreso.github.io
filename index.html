@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>📷 Escáner Pro a PDF</title>
@@ -30,58 +30,34 @@
   }
   .app-shell { display: flex; flex-direction: column; height: 100%; width: 100%; }
 
-  /* HEADER */
   .app-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px; background: var(--panel);
-    border-bottom: 1px solid var(--border); flex-shrink: 0;
-    gap: 10px;
-  }
-  .app-header h1 {
-    font-size: 1rem; margin: 0; color: var(--accent);
-    font-weight: 800; letter-spacing: .2px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 10px;
   }
   .app-header .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .app-header .brand .logo {
+  .app-header .logo {
     width: 32px; height: 32px; border-radius: 8px;
     background: linear-gradient(135deg, var(--accent), #0ea5e9);
     display: flex; align-items: center; justify-content: center;
     color: #0b1220; font-size: 18px; flex-shrink: 0;
   }
+  .app-header h1 { font-size: 1rem; margin: 0; color: var(--accent); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
   .icon-btn {
     background: transparent; border: 1px solid var(--border); color: var(--text);
     border-radius: 10px; width: 40px; height: 40px; font-size: 18px;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    position: relative;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
   }
   .icon-btn:active { transform: scale(.95); }
-  .icon-btn .badge {
-    position: absolute; top: -4px; right: -4px;
-    background: var(--danger); color: #fff;
-    font-size: 10px; font-weight: 800;
-    min-width: 18px; height: 18px; border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    padding: 0 4px;
-    border: 2px solid var(--panel);
-  }
 
-  /* SCANNER */
   .scanner {
     position: relative; flex: 1 1 auto; background: #000;
-    overflow: hidden; display: flex; align-items: center; justify-content: center;
-    min-height: 0;
+    overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 0;
   }
-  .scanner video {
-    width: 100%; height: 100%; object-fit: cover;
-    display: block; background: #000;
-  }
-  .scanner canvas.overlay {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    pointer-events: none; z-index: 3;
-  }
+  .scanner video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+  .scanner canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
   .placeholder {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; color: var(--muted);
@@ -91,30 +67,24 @@
   .placeholder .big { font-size: 56px; margin-bottom: 12px; }
   .placeholder .small { font-size: 12px; color: #64748b; margin-top: 12px; max-width: 280px; }
 
-  /* Marco guía */
   .guides { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 4; }
   .guides.active { display: block; }
-  .guides .corner { position: absolute; width: 36px; height: 36px; border: 3px solid rgba(56,189,248,.95); }
+  .guides .corner { position: absolute; width: 34px; height: 34px; border: 3px solid rgba(56,189,248,.9); }
   .guides .corner.tl { top: 7%; left: 7%; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
   .guides .corner.tr { top: 7%; right: 7%; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
   .guides .corner.bl { bottom: 7%; left: 7%; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
   .guides .corner.br { bottom: 7%; right: 7%; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
 
-  /* Indicador de detección */
   .detect-badge {
     position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
     background: rgba(11,18,32,.85); color: var(--muted);
-    border: 1px solid var(--border);
-    padding: 6px 14px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; letter-spacing: .3px;
-    z-index: 5; display: none;
-    transition: background .2s, color .2s, border-color .2s;
+    border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; z-index: 5; display: none;
   }
   .detect-badge.visible { display: block; }
   .detect-badge.ok { color: #86efac; border-color: var(--accent2); background: rgba(34,197,94,.15); }
   .detect-badge.searching { color: var(--warn); border-color: var(--warn); background: rgba(245,158,11,.12); }
 
-  /* Botones flotantes */
   .floating-controls {
     position: absolute; left: 0; right: 0; bottom: 18px;
     display: flex; align-items: center; justify-content: center;
@@ -123,8 +93,7 @@
   .floating-controls > * { pointer-events: auto; }
   .fab {
     border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.55);
-    transition: transform .1s; position: relative;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.55); transition: transform .1s; position: relative;
   }
   .fab:active { transform: scale(.92); }
   .fab-shutter {
@@ -132,21 +101,14 @@
     border: 5px solid rgba(56,189,248,.95); font-size: 30px; color: #0b1220;
   }
   .fab-shutter:disabled { opacity: .35; }
-  .fab-mini {
-    width: 50px; height: 50px; background: rgba(17,28,46,.95);
-    color: #fff; font-size: 20px; border: 1px solid var(--border);
-  }
+  .fab-mini { width: 50px; height: 50px; background: rgba(17,28,46,.95); color: #fff; font-size: 20px; border: 1px solid var(--border); }
   .fab-mini:disabled { opacity: .35; }
   .fab-mini .count {
-    position: absolute; top: -4px; right: -4px;
-    background: var(--accent2); color: #0b1220;
-    font-size: 10px; font-weight: 800;
-    min-width: 18px; height: 18px; border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    padding: 0 4px;
+    position: absolute; top: -4px; right: -4px; background: var(--accent2); color: #0b1220;
+    font-size: 10px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center; padding: 0 4px;
   }
 
-  /* Tira de páginas */
   .pages-strip {
     background: var(--panel); border-top: 1px solid var(--border);
     padding: 10px 12px; display: none; flex-shrink: 0; max-height: 128px;
@@ -157,53 +119,40 @@
   .pages-strip .label {
     flex-shrink: 0; font-size: 11px; color: var(--muted);
     display: flex; flex-direction: column; justify-content: center;
-    padding-right: 6px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .5px;
+    padding-right: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
   }
   .page-thumb {
     position: relative; flex-shrink: 0; width: 72px; height: 96px;
-    background: #020617; border: 2px solid var(--border);
-    border-radius: 8px; overflow: hidden;
+    background: #020617; border: 2px solid var(--border); border-radius: 8px; overflow: hidden;
   }
   .page-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .page-thumb .num {
     position: absolute; bottom: 2px; left: 2px; background: rgba(11,18,32,.9);
-    color: var(--accent); font-size: 10px; font-weight: 800;
-    padding: 1px 5px; border-radius: 4px;
+    color: var(--accent); font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
   }
   .page-thumb .remove {
     position: absolute; top: 2px; right: 2px; background: rgba(239,68,68,.95);
     color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px;
-    font-size: 12px; line-height: 1; padding: 0; cursor: pointer;
-    font-weight: 800;
+    font-size: 12px; line-height: 1; padding: 0; cursor: pointer; font-weight: 800;
   }
   .page-thumb.add {
     display: flex; align-items: center; justify-content: center;
     color: var(--accent); font-size: 26px; font-weight: 300;
-    border-style: dashed; cursor: pointer;
-    background: transparent;
+    border-style: dashed; cursor: pointer; background: transparent;
   }
 
-  /* Barra de estado */
   .status-bar {
     padding: 8px 14px; font-size: 12px; line-height: 1.4;
     background: var(--panel2); border-top: 1px solid var(--border);
     color: var(--muted); flex-shrink: 0; min-height: 36px;
     display: flex; align-items: center; gap: 8px;
   }
-  .status-bar .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--muted); flex-shrink: 0;
-  }
+  .status-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
   .status-bar.error .dot { background: var(--danger); }
   .status-bar.ok .dot    { background: var(--accent2); }
   .status-bar.info .dot  { background: var(--accent); }
 
-  /* Modales */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(2,6,23,.82);
-    display: none; align-items: flex-end; z-index: 100; padding: 0;
-  }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(2,6,23,.82); display: none; align-items: flex-end; z-index: 100; padding: 0; }
   .modal-overlay.visible { display: flex; }
   .modal {
     width: 100%; max-height: 90vh; background: var(--panel);
@@ -214,48 +163,23 @@
   .modal-header {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 14px; position: sticky; top: 0;
-    background: var(--panel); padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
+    background: var(--panel); padding-bottom: 10px; border-bottom: 1px solid var(--border);
   }
   .modal-header h2 { margin: 0; font-size: 1.05rem; color: var(--accent); }
-  .modal-close {
-    background: transparent; border: none; color: var(--text);
-    font-size: 26px; cursor: pointer; width: 38px; height: 38px; border-radius: 50%;
-  }
+  .modal-close { background: transparent; border: none; color: var(--text); font-size: 26px; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; }
   .setting-group { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
   .setting-group:last-child { border-bottom: none; }
-  .setting-group h3 {
-    margin: 0 0 10px; font-size: 11px; color: var(--muted);
-    text-transform: uppercase; letter-spacing: .6px; font-weight: 800;
-  }
-  .setting-row {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 12px; gap: 10px;
-  }
+  .setting-group h3 { margin: 0 0 10px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 800; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
   .setting-row label { font-size: 14px; color: var(--text); flex: 1; }
-  .setting-row input[type="checkbox"] {
-    width: 24px; height: 24px; accent-color: var(--accent); flex-shrink: 0;
-  }
-  .setting-row select {
-    background: var(--panel2); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 10px; font-size: 14px; flex: 1; max-width: 62%;
-  }
+  .setting-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); flex-shrink: 0; }
+  .setting-row select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; flex: 1; max-width: 62%; }
   .slider-row { margin-bottom: 14px; }
-  .slider-row .slider-label {
-    display: flex; justify-content: space-between;
-    font-size: 13px; color: var(--muted); margin-bottom: 4px;
-  }
+  .slider-row .slider-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
   .slider-row .slider-label strong { color: var(--accent); font-variant-numeric: tabular-nums; }
-  .slider-row input[type="range"] {
-    width: 100%; accent-color: var(--accent); height: 30px;
-  }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; position: sticky; bottom: 0; background: var(--panel); padding-top: 10px; }
-  .btn {
-    flex: 1; padding: 14px; border: none; border-radius: 10px;
-    font-size: 15px; font-weight: 800; cursor: pointer;
-    transition: transform .1s;
-  }
+  .btn { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
   .btn:active { transform: scale(.98); }
   .btn-primary { background: var(--accent); color: #0b1220; }
   .btn-success { background: var(--accent2); color: #0b1220; }
@@ -263,7 +187,6 @@
   .btn-secondary { background: #475569; color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
 
-  /* Modal resultado */
   .result-modal {
     position: fixed; inset: 0; background: rgba(0,0,0,.95); z-index: 150;
     display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
@@ -273,24 +196,16 @@
     max-width: 100%; max-height: 62vh; object-fit: contain;
     border-radius: 8px; border: 2px solid var(--accent); background: #fff;
   }
-  .result-modal .info {
-    color: var(--text); font-size: 13px; margin-top: 12px;
-    text-align: center; max-width: 90%; line-height: 1.5;
-  }
+  .result-modal .info { color: var(--text); font-size: 13px; margin-top: 12px; text-align: center; max-width: 90%; line-height: 1.5; }
   .result-modal .info strong { color: var(--accent); }
-  .result-modal .actions {
-    display: flex; gap: 10px; margin-top: 16px;
-    width: 100%; max-width: 440px;
-  }
+  .result-modal .actions { display: flex; gap: 10px; margin-top: 16px; width: 100%; max-width: 440px; }
 
-  /* Desktop */
   @media (min-width: 900px) {
     body { padding: 16px; align-items: center; justify-content: center; height: 100dvh; }
     .app-shell {
       width: 100%; max-width: 960px; height: 820px;
       border-radius: 20px; overflow: hidden; border: 1px solid var(--border);
-      box-shadow: 0 24px 80px rgba(0,0,0,.7);
-      background: var(--panel);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7); background: var(--panel);
     }
   }
   @media (max-width: 360px) {
@@ -338,8 +253,7 @@
       <button id="btnSwitchCam" class="fab fab-mini" title="Cambiar cámara" disabled>🔄</button>
       <button id="btnShutter" class="fab fab-shutter" title="Escanear" disabled>📸</button>
       <button id="btnPdf" class="fab fab-mini" title="Descargar PDF" disabled>
-        📄
-        <span class="count" id="pdfCount" style="display:none">0</span>
+        📄<span class="count" id="pdfCount" style="display:none">0</span>
       </button>
     </div>
   </main>
@@ -393,7 +307,7 @@
       <div class="setting-row">
         <label for="optMode">Modo de salida</label>
         <select id="optMode">
-          <option value="clean">Documento limpio</option>
+          <option value="clean">Documento limpio (recomendado)</option>
           <option value="color">Color realzado</option>
           <option value="gray">Escala de grises</option>
           <option value="bw">Blanco y negro puro</option>
@@ -447,9 +361,6 @@
 </div>
 
 <script>
-/* ============================================================
-   REFERENCIAS
-============================================================ */
 const $ = id => document.getElementById(id);
 const video            = $('video');
 const overlayCanvas    = $('overlayCanvas');
@@ -493,9 +404,6 @@ const valContrast      = $('valContrast');
 const valSharpness     = $('valSharpness');
 const valThreshold     = $('valThreshold');
 
-/* ============================================================
-   ESTADO
-============================================================ */
 let stream = null;
 let pages = [];
 let currentDeviceIndex = 0;
@@ -503,15 +411,12 @@ let availableCameras = [];
 let pendingResult = null;
 let cameraActive = false;
 let liveDetectTimer = null;
-let liveDetection = null; // { quad, ts }
-let offscreen = null; // canvas reutilizable para detección en vivo
+let offscreen = null;
 
 /* ============================================================
    BLOQUEO DE ZOOM
 ============================================================ */
-document.addEventListener('touchmove', e => {
-  if (e.touches.length > 1) e.preventDefault();
-}, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => {
   const now = Date.now();
@@ -523,9 +428,6 @@ document.addEventListener('touchend', e => {
 document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
-/* ============================================================
-   UTILIDADES
-============================================================ */
 function setStatus(msg, type = 'info') {
   statusText.textContent = msg;
   statusBar.className = 'status-bar ' + type;
@@ -534,9 +436,7 @@ function setBadge(msg, type = '') {
   detectBadge.textContent = msg;
   detectBadge.className = 'detect-badge visible ' + type;
 }
-function hideBadge() {
-  detectBadge.className = 'detect-badge';
-}
+function hideBadge() { detectBadge.className = 'detect-badge'; }
 
 function checkContext() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
@@ -559,22 +459,18 @@ function explainError(err) {
 }
 
 /* ============================================================
-   CÁMARA (compatible iOS)
+   CÁMARA
 ============================================================ */
 async function startCamera(deviceId = null) {
   const ctxError = checkContext();
   if (ctxError) { setStatus(ctxError, 'error'); return; }
-
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
 
   setStatus('Solicitando permiso de cámara...', 'info');
 
   const attempts = [];
   if (deviceId) attempts.push({ deviceId: { exact: deviceId } });
-  attempts.push({
-    facingMode: { ideal: 'environment' },
-    width: { ideal: 1920 }, height: { ideal: 1080 }
-  });
+  attempts.push({ facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } });
   attempts.push({ width: { ideal: 1920 }, height: { ideal: 1080 } });
   attempts.push(true);
 
@@ -610,7 +506,6 @@ async function startCamera(deviceId = null) {
 
   await listCameras();
   if (availableCameras.length > 1) btnSwitchCam.disabled = false;
-
   startLiveDetection();
 }
 
@@ -621,9 +516,7 @@ async function listCameras() {
     if (availableCameras.length > 0) {
       cameraSelect.innerHTML =
         '<option value="">Predeterminada (trasera)</option>' +
-        availableCameras.map((c, i) =>
-          `<option value="${c.deviceId}">${c.label || 'Cámara ' + (i + 1)}</option>`
-        ).join('');
+        availableCameras.map((c, i) => `<option value="${c.deviceId}">${c.label || 'Cámara ' + (i + 1)}</option>`).join('');
     }
   } catch {}
 }
@@ -667,23 +560,24 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ============================================================
-   VISIÓN POR COMPUTADORA: DETECCIÓN DE HOJA
-   Pipeline: gray → blur → sobel → otsu → componente más
-             grande → contorno convexo → simplificar a 4
-             esquinas → refinar con regresión → ordenar.
-============================================================ */
+   VISIÓN POR COMPUTADORA: DETECCIÓN ROBUSTA DE HOJA
+   ============================================================ */
 
-// --- Convierte un ImageData a array gris Float32 ---
-function toGray(imgData) {
+// Convierte RGBA a canales R,G,B y gris
+function extractChannels(imgData) {
   const d = imgData.data;
   const N = d.length / 4;
+  const r = new Float32Array(N);
   const g = new Float32Array(N);
-  for (let i = 0, j = 0; i < d.length; i += 4, j++)
-    g[j] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-  return g;
+  const b = new Float32Array(N);
+  const gray = new Float32Array(N);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+    r[j] = d[i]; g[j] = d[i + 1]; b[j] = d[i + 2];
+    gray[j] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+  }
+  return { r, g, b, gray };
 }
 
-// --- Box blur rápido ---
 function boxBlur(gray, w, h, r) {
   const out = new Float32Array(w * h);
   const rad = Math.max(1, Math.floor(r));
@@ -713,87 +607,78 @@ function boxBlur(gray, w, h, r) {
   return out;
 }
 
-// --- Sobel: magnitud del gradiente ---
-function sobel(gray, w, h) {
-  const gx = new Float32Array(w * h);
-  const gy = new Float32Array(w * h);
-  const mag = new Float32Array(w * h);
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
-      const i = y * w + x;
-      const a = gray[i - w - 1], b = gray[i - w], c = gray[i - w + 1];
-      const d = gray[i - 1], f = gray[i + 1];
-      const g = gray[i + w - 1], hh = gray[i + w], k = gray[i + w + 1];
-      const sx = (c + 2 * f + k) - (a + 2 * d + g);
-      const sy = (g + 2 * hh + k) - (a + 2 * b + c);
-      gx[i] = sx; gy[i] = sy;
-      mag[i] = Math.sqrt(sx * sx + sy * sy);
-    }
-  }
-  return mag;
-}
-
-// --- Otsu: umbral global óptimo ---
 function otsu(gray) {
   const hist = new Uint32Array(256);
   let sum = 0;
   for (let i = 0; i < gray.length; i++) {
     const v = Math.max(0, Math.min(255, gray[i] | 0));
-    hist[v]++;
-    sum += v;
+    hist[v]++; sum += v;
   }
   const total = gray.length;
   let sumB = 0, wB = 0, maxVar = 0, threshold = 128;
   for (let i = 0; i < 256; i++) {
-    wB += hist[i];
-    if (wB === 0) continue;
-    const wF = total - wB;
-    if (wF === 0) break;
+    wB += hist[i]; if (wB === 0) continue;
+    const wF = total - wB; if (wF === 0) break;
     sumB += i * hist[i];
-    const mB = sumB / wB;
-    const mF = (sum - sumB) / wF;
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
     const between = wB * wF * (mB - mF) * (mB - mF);
     if (between > maxVar) { maxVar = between; threshold = i; }
   }
   return threshold;
 }
 
-// --- Componente conectado más grande (4-vecindad) ---
+// Cierre morfológico binario (rellena agujeros del texto/letras dentro de la hoja)
+function closeMask(mask, w, h, rad = 4) {
+  // Dilatación
+  let cur = mask;
+  for (let it = 0; it < rad; it++) {
+    const next = new Uint8Array(w * h);
+    for (let y = 1; y < h - 1; y++) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        if (cur[i] || cur[i - 1] || cur[i + 1] || cur[i - w] || cur[i + w])
+          next[i] = 1;
+      }
+    }
+    cur = next;
+  }
+  // Erosión
+  for (let it = 0; it < rad; it++) {
+    const next = new Uint8Array(w * h);
+    for (let y = 1; y < h - 1; y++) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        if (cur[i] && cur[i - 1] && cur[i + 1] && cur[i - w] && cur[i + w])
+          next[i] = 1;
+      }
+    }
+    cur = next;
+  }
+  return cur;
+}
+
+// Componente conectado más grande
 function largestComponent(mask, w, h) {
   const visited = new Uint8Array(w * h);
   const stack = new Int32Array(w * h);
-  let bestSize = 0, bestId = -1, id = 0;
   const labels = new Int32Array(w * h).fill(-1);
-
+  let bestSize = 0, bestId = -1, id = 0;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       if (!mask[i] || visited[i]) continue;
-      let sp = 0;
-      stack[sp++] = i;
-      visited[i] = 1;
-      labels[i] = id;
+      let sp = 0; stack[sp++] = i; visited[i] = 1; labels[i] = id;
       let size = 0;
       while (sp > 0) {
         const p = stack[--sp];
         size++;
         const px = p % w, py = (p / w) | 0;
-        const neighbors = [
-          p - 1, p + 1, p - w, p + w
-        ];
-        // Validar límites
-        if (px > 0 && mask[p - 1] && !visited[p - 1]) {
-          visited[p - 1] = 1; labels[p - 1] = id; stack[sp++] = p - 1;
-        }
-        if (px < w - 1 && mask[p + 1] && !visited[p + 1]) {
-          visited[p + 1] = 1; labels[p + 1] = id; stack[sp++] = p + 1;
-        }
-        if (py > 0 && mask[p - w] && !visited[p - w]) {
-          visited[p - w] = 1; labels[p - w] = id; stack[sp++] = p - w;
-        }
-        if (py < h - 1 && mask[p + w] && !visited[p + w]) {
-          visited[p + w] = 1; labels[p + w] = id; stack[sp++] = p + w;
-        }
+        if (px > 0 && mask[p - 1] && !visited[p - 1]) { visited[p - 1] = 1; labels[p - 1] = id; stack[sp++] = p - 1; }
+        if (px < w - 1 && mask[p + 1] && !visited[p + 1]) { visited[p + 1] = 1; labels[p + 1] = id; stack[sp++] = p + 1; }
+        if (py > 0 && mask[p - w] && !visited[p - w]) { visited[p - w] = 1; labels[p - w] = id; stack[sp++] = p - w; }
+        if (py < h - 1 && mask[p + w] && !visited[p + w]) { visited[p + w] = 1; labels[p + w] = id; stack[sp++] = p + w; }
       }
       if (size > bestSize) { bestSize = size; bestId = id; }
       id++;
@@ -805,141 +690,60 @@ function largestComponent(mask, w, h) {
   return { mask: comp, size: bestSize };
 }
 
-// --- Contorno convexo: encontrar 4 esquinas por suma/diferencia ---
-// Simplificación robusta: en lugar de un hull completo, usamos
-// proyecciones de la máscara en 4 direcciones diagonales y axis.
-function findFourCorners(mask, w, h) {
-  // Recolectar puntos del borde del componente
-  const pts = [];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (!mask[i]) continue;
-      const isEdge =
-        (x === 0 || !mask[i - 1]) || (x === w - 1 || !mask[i + 1]) ||
-        (y === 0 || !mask[i - w]) || (y === h - 1 || !mask[i + w]);
-      if (isEdge) pts.push({ x, y });
-    }
+// Envoltura convexa (Andrew monotone chain)
+function convexHull(points) {
+  if (points.length <= 3) return points;
+  points.sort((a, b) => a.x - b.x || a.y - b.y);
+  const lower = [];
+  for (const p of points) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0)
+      lower.pop();
+    lower.push(p);
   }
-  if (pts.length < 20) return null;
+  const upper = [];
+  for (let i = points.length - 1; i >= 0; i--) {
+    const p = points[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0)
+      upper.pop();
+    upper.push(p);
+  }
+  lower.pop(); upper.pop();
+  return lower.concat(upper);
+}
+function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
 
-  // Función para puntuar cada esquina
-  const scores = {
-    tl: p =>  p.x + p.y,        // más pequeño
-    tr: p => -p.x + p.y,        // más pequeño (o sea, x grande, y pequeño)
-    br: p => -p.x - p.y,        // más pequeño
-    bl: p =>  p.x - p.y         // más pequeño
-  };
-  const corners = {};
-  for (const key in scores) {
+// Reduce el hull a 4 esquinas aproximadas usando distancias/puntuaciones
+function hullToQuad(hull, w, h) {
+  if (hull.length < 4) return null;
+  // Estrategia: elegir 4 puntos extremos con diferentes funciones de puntuación
+  // (esquinas TL, TR, BR, BL aproximadas)
+  const scores = [
+    p =>  p.x + p.y,         // TL (mínimo)
+    p => -p.x + p.y,         // TR (mínimo)
+    p => -p.x - p.y,         // BR (mínimo)
+    p =>  p.x - p.y          // BL (mínimo)
+  ];
+  const corners = [];
+  for (const fn of scores) {
     let best = null, bestScore = Infinity;
-    const fn = scores[key];
-    for (const p of pts) {
+    for (const p of hull) {
       const s = fn(p);
       if (s < bestScore) { bestScore = s; best = p; }
     }
-    corners[key] = best;
+    corners.push(best);
   }
-  const quad = [corners.tl, corners.tr, corners.br, corners.bl];
-  if (quad.some(p => !p)) return null;
-  return quad;
+  return corners;
 }
 
-// --- Refinamiento: ajustar cada lado con regresión lineal ---
-function refineQuad(quad, mask, w, h) {
-  // Para cada lado, muestreamos puntos cercanos a la línea original
-  // y ajustamos una línea por mínimos cuadrados.
-  function fitSide(p1, p2, horizontal) {
-    // horizontal=true → y = a*x + b ; horizontal=false → x = a*y + b
-    const pts = [];
-    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    const steps = Math.max(10, Math.min(60, Math.floor(dist / 8)));
-    const band = Math.max(4, Math.floor(Math.min(w, h) * 0.01));
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const cx = p1.x + (p2.x - p1.x) * t;
-      const cy = p1.y + (p2.y - p1.y) * t;
-      if (horizontal) {
-        // Buscar borde vertical en la columna cx
-        for (let off = -band; off <= band; off++) {
-          const x = Math.round(cx + off);
-          if (x < 0 || x >= w) continue;
-          // Buscar primer píxel de mask en esa columna (de arriba a abajo)
-          let found = false;
-          for (let dy = -band; dy <= band; dy++) {
-            const y = Math.round(cy + dy);
-            if (y < 0 || y >= h) continue;
-            if (mask[y * w + x]) { found = true; break; }
-          }
-          if (!found) continue;
-          pts.push({ x, y: cy });
-          break;
-        }
-      } else {
-        for (let off = -band; off <= band; off++) {
-          const y = Math.round(cy + off);
-          if (y < 0 || y >= h) continue;
-          let found = false;
-          for (let dx = -band; dx <= band; dx++) {
-            const x = Math.round(cx + dx);
-            if (x < 0 || x >= w) continue;
-            if (mask[y * w + x]) { found = true; break; }
-          }
-          if (!found) continue;
-          pts.push({ x: cx, y });
-          break;
-        }
-      }
-    }
-    if (pts.length < 5) return null;
-    if (horizontal) {
-      // y = a*x + b
-      let sx = 0, sy = 0, sxx = 0, sxy = 0;
-      const n = pts.length;
-      for (const p of pts) { sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y; }
-      const den = n * sxx - sx * sx;
-      if (Math.abs(den) < 1e-6) return null;
-      const a = (n * sxy - sx * sy) / den;
-      const b = (sy - a * sx) / n;
-      return { a, b, kind: 'yofx' };
-    } else {
-      // x = a*y + b
-      let sy = 0, sx = 0, syy = 0, sxy = 0;
-      const n = pts.length;
-      for (const p of pts) { sy += p.y; sx += p.x; syy += p.y * p.y; sxy += p.x * p.y; }
-      const den = n * syy - sy * sy;
-      if (Math.abs(den) < 1e-6) return null;
-      const a = (n * sxy - sx * sy) / den;
-      const b = (sx - a * sy) / n;
-      return { a, b, kind: 'xofy' };
-    }
+function polygonArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    a += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
   }
-  const leftLine = fitSide(quad[0], quad[3], false);
-  const rightLine = fitSide(quad[1], quad[2], false);
-  const topLine = fitSide(quad[0], quad[1], true);
-  const bottomLine = fitSide(quad[3], quad[2], true);
-
-  function intersect(xOfY, yOfX) {
-    if (!xOfY || !yOfX) return null;
-    const den = 1 - yOfX.a * xOfY.a;
-    if (Math.abs(den) < 1e-6) return null;
-    const y = (yOfX.a * xOfY.b + yOfX.b) / den;
-    const x = xOfY.a * y + xOfY.b;
-    return { x, y };
-  }
-  const tl = intersect(leftLine, topLine) || quad[0];
-  const tr = intersect(rightLine, topLine) || quad[1];
-  const br = intersect(rightLine, bottomLine) || quad[2];
-  const bl = intersect(leftLine, bottomLine) || quad[3];
-
-  const clamp = (p) => ({
-    x: Math.max(0, Math.min(w - 1, p.x)),
-    y: Math.max(0, Math.min(h - 1, p.y))
-  });
-  return [clamp(tl), clamp(tr), clamp(br), clamp(bl)];
+  return Math.abs(a) / 2;
 }
 
-// --- Ordenar 4 puntos como TL, TR, BR, BL ---
 function orderQuad(pts) {
   if (!pts || pts.length !== 4) return null;
   const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) / 4;
@@ -956,87 +760,136 @@ function orderQuad(pts) {
   return ordered;
 }
 
-function polygonArea(pts) {
-  let a = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const j = (i + 1) % pts.length;
-    a += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
-  }
-  return Math.abs(a) / 2;
-}
-
-// --- Pipeline completo de detección ---
-function detectPaperQuad(canvas, sensitivity = 50, downscale = 1) {
+/* ------------------------------------------------------------
+   DETECCIÓN ROBUSTA DE LA HOJA (papel blanco sobre mesa)
+   1. Muestreamos los bordes de la imagen (mesa/fondo) para estimar
+      color de fondo (mediana R, G, B y luminancia).
+   2. Construimos máscara de "papel": píxeles con luminancia
+      mucho más alta que el fondo Y con baja saturación
+      (el papel es blanco/gris, no marrón).
+   3. Aplicamos cierre morfológico para rellenar agujeros
+      (texto, líneas, firmas dentro del papel).
+   4. Componente conectado más grande = hoja.
+   5. Envoltura convexa → 4 esquinas aproximadas.
+   6. Validación estricta de área, proporción y orientación.
+------------------------------------------------------------ */
+function detectPaperQuad(canvas, sensitivity = 50) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
   const img = ctx.getImageData(0, 0, w, h);
+  const { r, g, b, gray } = extractChannels(img);
 
-  const gray = toGray(img);
-  const blurred = boxBlur(gray, w, h, Math.max(2, Math.floor(Math.min(w, h) * 0.004)));
-  const edges = sobel(blurred, w, h);
+  // 1) Estimar fondo en el borde exterior (franja 6% de cada lado)
+  const strip = Math.max(4, Math.floor(Math.min(w, h) * 0.06));
+  const samples = { r: [], g: [], b: [], gray: [] };
+  const pushSample = (idx) => {
+    samples.r.push(r[idx]); samples.g.push(g[idx]); samples.b.push(b[idx]); samples.gray.push(gray[idx]);
+  };
+  for (let y = 0; y < strip; y += 2)
+    for (let x = 0; x < w; x += 4) pushSample(y * w + x);
+  for (let y = h - strip; y < h; y += 2)
+    for (let x = 0; x < w; x += 4) pushSample(y * w + x);
+  for (let y = 0; y < h; y += 4)
+    for (let x = 0; x < strip; x += 2) pushSample(y * w + x);
+  for (let y = 0; y < h; y += 4)
+    for (let x = w - strip; x < w; x += 2) pushSample(y * w + x);
+  const median = arr => {
+    if (!arr.length) return 0;
+    arr.sort((a, b) => a - b);
+    return arr[Math.floor(arr.length / 2)];
+  };
+  const bgR = median(samples.r);
+  const bgG = median(samples.g);
+  const bgB = median(samples.b);
+  const bgLum = median(samples.gray);
 
-  // Umbral adaptativo para bordes
-  const th = otsu(edges) * 0.6;
-  const edgeMask = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) edgeMask[i] = edges[i] > th ? 1 : 0;
+  // 2) Margen dinámico según sensibilidad
+  // Sensibilidad alta (80) = margen pequeño (más estricto con el papel)
+  // Sensibilidad baja (20) = margen grande (permite papel más gris)
+  const margin = 40 - (sensitivity - 20) * 0.6;  // 4 .. 40
 
-  // Para detectar el "papel", usamos dos máscaras combinadas:
-  // A) Bordes fuertes (contorno del papel)
-  // B) Zonas claras (interior del papel)
-  // Rellenamos la máscara A con la B para obtener el componente del papel
-  const grayTh = otsu(blurred);
-  const brightMask = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) brightMask[i] = blurred[i] > grayTh ? 1 : 0;
-
-  // Combinar: bordes + zonas claras → componente más grande
-  const combined = new Uint8Array(w * h);
+  // 3) Máscara de "posible hoja"
+  // Un píxel es papel si:
+  //  - su luminancia > bgLum + margin
+  //  - su saturación es baja (no es marrón/mesa/color)
+  const mask = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) {
-    combined[i] = (edgeMask[i] || brightMask[i]) ? 1 : 0;
-  }
-
-  const comp = largestComponent(combined, w, h);
-  if (!comp || comp.size < w * h * 0.08) return null;
-
-  // Encontrar 4 esquinas
-  const corners = findFourCorners(comp.mask, w, h);
-  if (!corners) return null;
-
-  // Refinar
-  let refined = refineQuad(corners, comp.mask, w, h);
-  if (!refined) refined = corners;
-
-  // Ordenar
-  const ordered = orderQuad(refined);
-  if (!ordered) return null;
-
-  // Validar área
-  const area = polygonArea(ordered);
-  if (area < w * h * 0.08) return null;
-  if (area > w * h * 0.98) return null; // demasiado grande → probablemente toda la imagen
-
-  // Escalar si la detección se hizo en miniatura
-  if (downscale !== 1) {
-    for (const p of ordered) {
-      p.x = Math.min(canvas.width - 1, p.x * downscale);
-      p.y = Math.min(canvas.height - 1, p.y * downscale);
+    const lum = gray[i];
+    const dr = r[i] - bgR, dg = g[i] - bgG, db = b[i] - bgB;
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    const maxC = Math.max(r[i], g[i], b[i]);
+    const minC = Math.min(r[i], g[i], b[i]);
+    const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+    // Papel: brillante, poco saturado, y no cercano al color de la mesa
+    if (lum > bgLum + margin && sat < 0.35 && dist > margin) {
+      mask[i] = 1;
     }
   }
+
+  // 4) Cierre morfológico para rellenar texto/firmas
+  const closed = closeMask(mask, w, h, Math.max(3, Math.floor(Math.min(w, h) / 120)));
+
+  // 5) Componente conectado más grande
+  const comp = largestComponent(closed, w, h);
+  if (!comp || comp.size < w * h * 0.08) return null;
+
+  // 6) Recolectar puntos del borde del componente
+  const edgePts = [];
+  const cm = comp.mask;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const i = row + x;
+      if (!cm[i]) continue;
+      const isEdge =
+        (x === 0 || !cm[i - 1]) || (x === w - 1 || !cm[i + 1]) ||
+        (y === 0 || !cm[i - w]) || (y === h - 1 || !cm[i + w]);
+      if (isEdge) edgePts.push({ x, y });
+    }
+  }
+  if (edgePts.length < 20) return null;
+
+  // 7) Envoltura convexa
+  const hull = convexHull(edgePts);
+  if (hull.length < 4) return null;
+
+  // 8) 4 esquinas aproximadas
+  const quad = hullToQuad(hull, w, h);
+  if (!quad) return null;
+
+  const ordered = orderQuad(quad);
+  if (!ordered) return null;
+
+  // 9) Validaciones
+  const area = polygonArea(ordered);
+  if (area < w * h * 0.12) return null;   // al menos 12% de la pantalla
+  if (area > w * h * 0.98) return null;   // no la imagen entera
+
+  // La hoja no debe ser extremadamente fina o degenerada
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const wTop = dist(ordered[0], ordered[1]);
+  const wBot = dist(ordered[3], ordered[2]);
+  const hLeft = dist(ordered[0], ordered[3]);
+  const hRight = dist(ordered[1], ordered[2]);
+  const avgW = (wTop + wBot) / 2, avgH = (hLeft + hRight) / 2;
+  if (avgW < 30 || avgH < 30) return null;
+  const aspect = avgW / avgH;
+  if (aspect < 0.2 || aspect > 5) return null;
+
   return ordered;
 }
 
 /* ============================================================
-   DETECCIÓN EN VIVO (overlay en el video)
+   DETECCIÓN EN VIVO
 ============================================================ */
 function startLiveDetection() {
   stopLiveDetection();
   if (!optLiveOverlay.checked) return;
-  liveDetectTimer = setInterval(runLiveDetection, 600);
+  liveDetectTimer = setInterval(runLiveDetection, 700);
 }
-
 function stopLiveDetection() {
   if (liveDetectTimer) { clearInterval(liveDetectTimer); liveDetectTimer = null; }
 }
-
 function clearOverlay() {
   const ctx = overlayCanvas.getContext('2d');
   ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
@@ -1046,29 +899,26 @@ function runLiveDetection() {
   if (!cameraActive || !optLiveOverlay.checked) return;
   if (video.videoWidth === 0) return;
 
-  // Capturar miniatura para detección rápida
   const scale = 0.25;
   const sw = Math.round(video.videoWidth * scale);
   const sh = Math.round(video.videoHeight * scale);
-  if (!offscreen) {
-    offscreen = document.createElement('canvas');
-  }
+  if (!offscreen) offscreen = document.createElement('canvas');
   offscreen.width = sw;
   offscreen.height = sh;
-  const octx = offscreen.getContext('2d');
-  octx.drawImage(video, 0, 0, sw, sh);
+  offscreen.getContext('2d').drawImage(video, 0, 0, sw, sh);
 
-  const quad = detectPaperQuad(offscreen, parseInt(optSensitivity.value), 1 / scale);
-  liveDetection = { quad, ts: Date.now() };
+  const quadSmall = detectPaperQuad(offscreen, parseInt(optSensitivity.value));
+  let quad = null;
+  if (quadSmall) {
+    quad = quadSmall.map(p => ({ x: p.x / scale, y: p.y / scale }));
+  }
 
-  // Dibujar overlay
   overlayCanvas.width = video.videoWidth;
   overlayCanvas.height = video.videoHeight;
   const ctx = overlayCanvas.getContext('2d');
   ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
 
   if (quad) {
-    // Polígono verde
     ctx.strokeStyle = 'rgba(34,197,94,.95)';
     ctx.lineWidth = Math.max(3, overlayCanvas.width / 300);
     ctx.beginPath();
@@ -1076,12 +926,8 @@ function runLiveDetection() {
     for (let i = 1; i < 4; i++) ctx.lineTo(quad[i].x, quad[i].y);
     ctx.closePath();
     ctx.stroke();
-
-    // Relleno verde suave
-    ctx.fillStyle = 'rgba(34,197,94,.12)';
+    ctx.fillStyle = 'rgba(34,197,94,.10)';
     ctx.fill();
-
-    // Esquinas
     ctx.fillStyle = 'rgba(34,197,94,.95)';
     for (const p of quad) {
       ctx.beginPath();
@@ -1188,26 +1034,66 @@ function cropCanvas(sourceCanvas, quad) {
   return warpPerspective(sourceCanvas, quad, outW, outH);
 }
 
-function cropToGuideFrame(sourceCanvas) {
+/* Cuando la hoja llena casi toda la pantalla: recortamos usando
+   los bordes limpios del papel dentro de la imagen. */
+function cropToPaperBox(sourceCanvas) {
+  const ctx = sourceCanvas.getContext('2d');
   const w = sourceCanvas.width, h = sourceCanvas.height;
-  const mx = Math.round(w * 0.08);
-  const my = Math.round(h * 0.08);
+  const img = ctx.getImageData(0, 0, w, h);
+  const { gray } = extractChannels(img);
+  const blur = boxBlur(gray, w, h, 3);
+
+  // Bordes de la imagen (fondo)
+  const strip = Math.max(4, Math.floor(Math.min(w, h) * 0.05));
+  const samples = [];
+  for (let y = 0; y < strip; y += 2)
+    for (let x = 0; x < w; x += 4) samples.push(blur[y * w + x]);
+  for (let y = h - strip; y < h; y += 2)
+    for (let x = 0; x < w; x += 4) samples.push(blur[y * w + x]);
+  samples.sort((a, b) => a - b);
+  const bg = samples[Math.floor(samples.length / 2)] || 100;
+
+  // Umbral conservador: papel > bg + 25
+  const th = bg + 25;
+  let minX = w, minY = h, maxX = 0, maxY = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (blur[y * w + x] > th) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX - minX < w * 0.2 || maxY - minY < h * 0.2) {
+    // No hay bordes claros: recortar un 5% del borde de la imagen
+    const m = Math.round(Math.min(w, h) * 0.05);
+    minX = m; minY = m; maxX = w - m; maxY = h - m;
+  } else {
+    // Margen de seguridad
+    const pad = Math.round(Math.min(w, h) * 0.02);
+    minX = Math.max(0, minX - pad);
+    minY = Math.max(0, minY - pad);
+    maxX = Math.min(w - 1, maxX + pad);
+    maxY = Math.min(h - 1, maxY + pad);
+  }
   const out = document.createElement('canvas');
-  const cw = w - mx * 2, ch = h - my * 2;
+  const cw = maxX - minX, ch = maxY - minY;
   const maxDim = 2000;
   const scale = Math.min(1, maxDim / Math.max(cw, ch));
   out.width = Math.round(cw * scale);
   out.height = Math.round(ch * scale);
-  const ctx = out.getContext('2d');
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(sourceCanvas, mx, my, cw, ch, 0, 0, out.width, out.height);
+  const octx = out.getContext('2d');
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.drawImage(sourceCanvas, minX, minY, cw, ch, 0, 0, out.width, out.height);
   return out;
 }
 
 /* ============================================================
-   MEJORA TIPO CAMSCANNER
-============================================================ */
+   MEJORA TIPO CAMSCANNER (sin manchas negras)
+   ============================================================ */
 function enhanceImage(canvas, opts) {
   const ctx = canvas.getContext('2d');
   const { width, height } = canvas;
@@ -1215,50 +1101,18 @@ function enhanceImage(canvas, opts) {
   const d = img.data;
   const W = width, H = height;
 
-  if (opts.mode === 'color') {
-    // Color realzado: solo iluminación + contraste suave
-    const gray = toGray(img);
-    const bgRadius = Math.max(20, Math.floor(Math.min(W, H) / 10));
-    const bg = boxBlur(gray, W, H, bgRadius);
-    const hist = new Uint32Array(256);
-    const flat = new Float32Array(W * H);
-    for (let i = 0; i < W * H; i++) {
-      const denom = Math.max(1, bg[i]);
-      const v = Math.min(255, (gray[i] / denom) * 255);
-      flat[i] = v;
-      hist[Math.min(255, v | 0)]++;
-    }
-    const total = flat.length;
-    let lo = 0, hi = 255, acc = 0;
-    for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= total * 0.02) { lo = i; break; } }
-    acc = 0;
-    for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= total * 0.02) { hi = i; break; } }
-    if (hi <= lo) { lo = 0; hi = 255; }
-    const range = hi - lo;
-    const contrast = opts.contrast / 100;
-    const brightness = opts.brightness;
-    const applyC = (v) => Math.max(0, Math.min(255, (v - 128) * (contrast + 1) + 128 + brightness));
-    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-      const lum = flat[j];
-      const lumC = applyC((lum - lo) * 255 / range);
-      const k = lumC / Math.max(1, gray[j]);
-      d[i]     = Math.max(0, Math.min(255, d[i]     * k));
-      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] * k));
-      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] * k));
-    }
-    for (let i = 3; i < d.length; i += 4) d[i] = 255;
-    ctx.putImageData(img, 0, 0);
-    return;
-  }
-
-  const gray = toGray(img);
+  const { r, g, b, gray } = extractChannels(img);
   const bgRadius = Math.max(20, Math.floor(Math.min(W, H) / 10));
   const bg = boxBlur(gray, W, H, bgRadius);
+
+  // "flat" = luminancia corregida por iluminación
   const flat = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) {
-    const denom = Math.max(1, bg[i]);
+    const denom = Math.max(20, bg[i]); // evita división por valores muy bajos
     flat[i] = Math.min(255, (gray[i] / denom) * 255);
   }
+
+  // Percentiles 2-98 de flat
   const hist = new Uint32Array(256);
   for (let i = 0; i < flat.length; i++) hist[Math.min(255, flat[i] | 0)]++;
   const total = flat.length;
@@ -1270,27 +1124,53 @@ function enhanceImage(canvas, opts) {
   const range = hi - lo;
 
   const blurSmall = boxBlur(flat, W, H, 1);
-  const sharpAmount = opts.sharpness / 100;
+  const sharp = opts.sharpness / 100;
   const contrast = opts.contrast / 100;
   const brightness = opts.brightness;
-  const applyC = (v) => Math.max(0, Math.min(255, (v - 128) * (contrast + 1) + 128 + brightness));
 
-  if (opts.mode === 'gray') {
+  // Funciones de mapeo
+  const map = (v) => {
+    let x = (v - lo) * 255 / range;
+    x = Math.max(0, Math.min(255, x));
+    // Contraste y brillo
+    x = (x - 128) * (contrast + 1) + 128 + brightness;
+    return Math.max(0, Math.min(255, x));
+  };
+
+  if (opts.mode === 'color') {
+    // Color: mejoramos iluminación por canal usando la luminancia corregida
     for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-      let v = (flat[j] - lo) * 255 / range + sharpAmount * (flat[j] - blurSmall[j]);
-      v = applyC(Math.max(0, Math.min(255, v)));
+      const lum = flat[j];
+      const lumSharp = lum + sharp * (lum - blurSmall[j]);
+      const lumFinal = map(lumSharp);
+      const k = lumFinal / Math.max(1, gray[j]);
+      d[i]     = Math.max(0, Math.min(255, r[j] * k));
+      d[i + 1] = Math.max(0, Math.min(255, g[j] * k));
+      d[i + 2] = Math.max(0, Math.min(255, b[j] * k));
+    }
+  } else if (opts.mode === 'gray') {
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+      const lumSharp = flat[j] + sharp * (flat[j] - blurSmall[j]);
+      const v = map(lumSharp);
       d[i] = d[i + 1] = d[i + 2] = v;
     }
   } else if (opts.mode === 'clean') {
+    // Documento limpio: fondo blanco, texto oscuro, sin binarizar
     for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-      let v = (flat[j] - lo) * 255 / range + sharpAmount * (flat[j] - blurSmall[j]);
-      v = applyC(Math.max(0, Math.min(255, v)));
+      const lumSharp = flat[j] + sharp * (flat[j] - blurSmall[j]);
+      let v = map(lumSharp);
+      // Empujar blancos y negros manteniendo grises de texto legibles
       const t = v / 255;
+      // Curva S suave
       const s = t * t * (3 - 2 * t);
       v = Math.round(s * 255);
+      // Forzar fondo casi blanco y texto casi negro
+      if (v > 200) v = 255;
+      if (v < 55) v = 0;
       d[i] = d[i + 1] = d[i + 2] = v;
     }
   } else if (opts.mode === 'bw') {
+    // Blanco y negro puro con umbral adaptativo conservador
     const integral = new Float64Array((W + 1) * (H + 1));
     for (let y = 0; y < H; y++) {
       let rowSum = 0;
@@ -1314,18 +1194,19 @@ function enhanceImage(canvas, opts) {
           integral[y1 * (W + 1) + x1];
         const mean = sum / area;
         const idx = (y * W + x) * 4;
-        const grayV = d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114;
+        const grayV = gray[y * W + x];
         const v = grayV > mean - C ? 255 : 0;
         d[idx] = d[idx + 1] = d[idx + 2] = v;
       }
     }
   }
+
   for (let i = 3; i < d.length; i += 4) d[i] = 255;
   ctx.putImageData(img, 0, 0);
 }
 
 /* ============================================================
-   CAPTURA Y PROCESAMIENTO
+   CAPTURA
 ============================================================ */
 function captureFrame() {
   const c = document.createElement('canvas');
@@ -1356,17 +1237,16 @@ btnShutter.addEventListener('click', async () => {
       let cropped;
 
       if (optAutoCrop.checked) {
-        // Detección a resolución completa
-        quad = detectPaperQuad(frame, parseInt(optSensitivity.value), 1);
-        // Si no detecta, probar con downscale (a veces ayuda)
+        quad = detectPaperQuad(frame, parseInt(optSensitivity.value));
         if (!quad) {
+          // Probar con downscale 0.5
           const small = document.createElement('canvas');
           const scale = 0.5;
           small.width = Math.round(frame.width * scale);
           small.height = Math.round(frame.height * scale);
           small.getContext('2d').drawImage(frame, 0, 0, small.width, small.height);
-          const q2 = detectPaperQuad(small, parseInt(optSensitivity.value), 1 / scale);
-          if (q2) quad = q2;
+          const q2 = detectPaperQuad(small, parseInt(optSensitivity.value));
+          if (q2) quad = q2.map(p => ({ x: p.x / scale, y: p.y / scale }));
         }
       }
 
@@ -1389,7 +1269,7 @@ btnShutter.addEventListener('click', async () => {
           cropped = out;
         }
       } else if (optForceFrame.checked) {
-        cropped = cropToGuideFrame(frame);
+        cropped = cropToPaperBox(frame);
       } else {
         cropped = frame;
       }
@@ -1468,9 +1348,7 @@ function renderPages() {
     `<div class="page-thumb add" id="btnAddPage" title="Escanear otra hoja">+</div>`;
 
   const addBtn = pagesStrip.querySelector('#btnAddPage');
-  if (addBtn) addBtn.addEventListener('click', () => {
-    setStatus('Encuadra la siguiente hoja y presiona 📸', 'info');
-  });
+  if (addBtn) addBtn.addEventListener('click', () => setStatus('Encuadra la siguiente hoja y presiona 📸', 'info'));
 
   pagesStrip.querySelectorAll('.remove').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -1502,7 +1380,7 @@ function renderPages() {
 }
 
 /* ============================================================
-   GENERADOR PDF MULTI-PÁGINA
+   PDF MULTI-PÁGINA
 ============================================================ */
 function dataUrlToBytes(dataUrl) {
   const base64 = dataUrl.split(',')[1];
@@ -1529,8 +1407,7 @@ function getJpegSize(bytes) {
   while (i < bytes.length) {
     if (bytes[i] !== 0xFF) { i++; continue; }
     const marker = bytes[i + 1];
-    if (marker >= 0xC0 && marker <= 0xCF &&
-        marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+    if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
       const height = (bytes[i + 5] << 8) | bytes[i + 6];
       const width = (bytes[i + 7] << 8) | bytes[i + 8];
       return { width, height };
@@ -1616,7 +1493,7 @@ btnPdf.addEventListener('click', () => {
 });
 
 /* ============================================================
-   RESET
+   RESET / AJUSTES / INIT
 ============================================================ */
 btnReset.addEventListener('click', () => {
   stopCamera();
@@ -1626,9 +1503,6 @@ btnReset.addEventListener('click', () => {
   setStatus('Todo reiniciado. Toca 📸 para activar la cámara.', 'info');
 });
 
-/* ============================================================
-   MODAL AJUSTES
-============================================================ */
 btnSettings.addEventListener('click', () => settingsOverlay.classList.add('visible'));
 btnCloseSettings.addEventListener('click', () => settingsOverlay.classList.remove('visible'));
 btnCloseSettings2.addEventListener('click', () => settingsOverlay.classList.remove('visible'));
