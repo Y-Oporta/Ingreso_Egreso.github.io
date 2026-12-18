@@ -2,13 +2,25 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>📷 Escáner a PDF</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
   :root {
     --bg: #0f172a; --panel: #1e293b; --border: #334155;
     --accent: #38bdf8; --accent2: #22c55e; --warn: #f59e0b;
@@ -16,23 +28,14 @@
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
-  html, body {
-    margin: 0; padding: 0;
-    height: 100%;
-    overscroll-behavior: none;
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    -webkit-user-select: none; user-select: none;
-  }
   body {
     display: flex; flex-direction: column;
-    min-height: 100dvh;
+    height: 100dvh;
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
   }
 
-  /* ---------- HEADER ---------- */
+  /* HEADER */
   .app-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px;
@@ -40,21 +43,18 @@
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
-  .app-header h1 {
-    font-size: 1rem; margin: 0; color: var(--accent);
-    font-weight: 700; letter-spacing: .3px;
-  }
+  .app-header h1 { font-size: 1rem; margin: 0; color: var(--accent); font-weight: 700; }
   .header-actions { display: flex; gap: 8px; }
   .icon-btn {
     background: transparent; border: 1px solid var(--border);
     color: var(--text); border-radius: 8px;
-    width: 38px; height: 38px; font-size: 18px;
+    width: 40px; height: 40px; font-size: 18px;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
   }
   .icon-btn:active { transform: scale(.95); }
 
-  /* ---------- MAIN SCANNER AREA ---------- */
+  /* SCANNER */
   .scanner {
     position: relative;
     flex: 1 1 auto;
@@ -69,41 +69,38 @@
     display: block;
     background: #000;
   }
-  .scanner .placeholder {
+  .placeholder {
     position: absolute; inset: 0;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     color: var(--muted); text-align: center; padding: 20px;
-    font-size: 14px; line-height: 1.6;
+    font-size: 14px; line-height: 1.7;
+    background: #000;
+    z-index: 2;
   }
-  .scanner .placeholder .big { font-size: 48px; margin-bottom: 10px; }
+  .placeholder .big { font-size: 56px; margin-bottom: 12px; }
+  .placeholder .small { font-size: 12px; color: #64748b; margin-top: 12px; max-width: 260px; }
 
-  /* Guías de encuadre */
-  .guides {
-    position: absolute; inset: 0; pointer-events: none;
-    display: none;
-  }
+  /* GUIDES */
+  .guides { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 3; }
   .guides.active { display: block; }
-  .guides .corner {
-    position: absolute; width: 34px; height: 34px;
-    border: 3px solid rgba(56,189,248,.9);
-  }
+  .guides .corner { position: absolute; width: 34px; height: 34px; border: 3px solid rgba(56,189,248,.95); }
   .guides .corner.tl { top: 8%; left: 8%; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
   .guides .corner.tr { top: 8%; right: 8%; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
   .guides .corner.bl { bottom: 8%; left: 8%; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
   .guides .corner.br { bottom: 8%; right: 8%; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
   .guides .hint {
     position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-    background: rgba(2,6,23,.75); color: var(--accent);
-    padding: 6px 12px; border-radius: 999px;
+    background: rgba(2,6,23,.78); color: var(--accent);
+    padding: 6px 14px; border-radius: 999px;
     font-size: 12px; font-weight: 600; white-space: nowrap;
   }
 
-  /* Botones flotantes sobre el video */
+  /* FLOATING CONTROLS */
   .floating-controls {
-    position: absolute; left: 0; right: 0; bottom: 16px;
+    position: absolute; left: 0; right: 0; bottom: 18px;
     display: flex; align-items: center; justify-content: center;
-    gap: 24px; padding: 0 16px;
+    gap: 26px; padding: 0 16px; z-index: 4;
     pointer-events: none;
   }
   .floating-controls > * { pointer-events: auto; }
@@ -111,26 +108,26 @@
     border: none; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0,0,0,.5);
+    box-shadow: 0 6px 20px rgba(0,0,0,.55);
     transition: transform .1s;
   }
   .fab:active { transform: scale(.92); }
   .fab-shutter {
-    width: 76px; height: 76px;
+    width: 80px; height: 80px;
     background: #fff;
-    border: 5px solid rgba(56,189,248,.9);
-    font-size: 28px; color: #0f172a;
+    border: 5px solid rgba(56,189,248,.95);
+    font-size: 30px; color: #0f172a;
   }
   .fab-shutter:disabled { opacity: .35; }
   .fab-mini {
-    width: 48px; height: 48px;
-    background: rgba(30,41,59,.9);
+    width: 50px; height: 50px;
+    background: rgba(30,41,59,.92);
     color: #fff; font-size: 20px;
     border: 1px solid var(--border);
   }
   .fab-mini:disabled { opacity: .35; }
 
-  /* ---------- PREVIEW / PÁGINAS ---------- */
+  /* PAGES STRIP */
   .pages-strip {
     background: var(--panel);
     border-top: 1px solid var(--border);
@@ -138,11 +135,9 @@
     display: none;
     flex-shrink: 0;
     max-height: 120px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow-x: auto; overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    gap: 8px;
-    white-space: nowrap;
+    gap: 8px; white-space: nowrap;
   }
   .pages-strip.visible { display: flex; }
   .page-thumb {
@@ -151,7 +146,6 @@
     background: #020617; border: 2px solid var(--border);
     border-radius: 6px; overflow: hidden;
   }
-  .page-thumb.selected { border-color: var(--accent); }
   .page-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .page-thumb .num {
     position: absolute; bottom: 2px; left: 2px;
@@ -167,7 +161,7 @@
     line-height: 1; padding: 0; cursor: pointer;
   }
 
-  /* ---------- STATUS BAR ---------- */
+  /* STATUS */
   .status-bar {
     padding: 8px 14px;
     font-size: 12px; line-height: 1.4;
@@ -175,21 +169,21 @@
     border-top: 1px solid var(--border);
     color: var(--muted);
     flex-shrink: 0;
-    min-height: 34px;
+    min-height: 36px;
     display: flex; align-items: center;
   }
   .status-bar.error { color: #fca5a5; }
   .status-bar.ok    { color: #86efac; }
   .status-bar.info  { color: #7dd3fc; }
 
-  /* ---------- SETTINGS MODAL ---------- */
+  /* MODAL AJUSTES */
   .modal-overlay {
     position: fixed; inset: 0;
-    background: rgba(2,6,23,.75);
-    backdrop-filter: blur(4px);
+    background: rgba(2,6,23,.78);
     display: none;
     align-items: flex-end;
     z-index: 100;
+    padding: 0;
   }
   .modal-overlay.visible { display: flex; }
   .modal {
@@ -201,11 +195,6 @@
     padding: 16px 16px calc(16px + var(--safe-bottom));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    animation: slideUp .22s ease-out;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(100%); opacity: .6; }
-    to   { transform: translateY(0); opacity: 1; }
   }
   .modal-header {
     display: flex; align-items: center; justify-content: space-between;
@@ -214,11 +203,9 @@
   .modal-header h2 { margin: 0; font-size: 1.05rem; color: var(--accent); }
   .modal-close {
     background: transparent; border: none; color: var(--text);
-    font-size: 24px; cursor: pointer; width: 36px; height: 36px;
+    font-size: 26px; cursor: pointer; width: 38px; height: 38px;
     border-radius: 50%;
   }
-  .modal-close:active { background: rgba(255,255,255,.08); }
-
   .setting-group {
     margin-bottom: 14px;
     padding-bottom: 14px;
@@ -226,7 +213,7 @@
   }
   .setting-group:last-child { border-bottom: none; }
   .setting-group h3 {
-    margin: 0 0 10px; font-size: 13px;
+    margin: 0 0 10px; font-size: 12px;
     color: var(--muted); text-transform: uppercase;
     letter-spacing: .5px; font-weight: 700;
   }
@@ -234,12 +221,9 @@
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 10px; gap: 10px;
   }
-  .setting-row label {
-    font-size: 14px; color: var(--text);
-    flex: 1;
-  }
+  .setting-row label { font-size: 14px; color: var(--text); flex: 1; }
   .setting-row input[type="checkbox"] {
-    width: 22px; height: 22px;
+    width: 24px; height: 24px;
     accent-color: var(--accent);
     flex-shrink: 0;
   }
@@ -258,12 +242,9 @@
   .slider-row .slider-label strong { color: var(--accent); }
   .slider-row input[type="range"] {
     width: 100%; accent-color: var(--accent);
-    height: 28px;
+    height: 30px;
   }
-
-  .modal-actions {
-    display: flex; gap: 10px; margin-top: 16px;
-  }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
   .btn {
     flex: 1;
     padding: 14px;
@@ -278,10 +259,10 @@
   .btn-secondary { background: #475569; color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
 
-  /* ---------- PREVIEW RESULT MODAL ---------- */
+  /* MODAL RESULTADO */
   .result-modal {
     position: fixed; inset: 0;
-    background: rgba(0,0,0,.92);
+    background: rgba(0,0,0,.94);
     z-index: 150;
     display: none;
     flex-direction: column;
@@ -291,7 +272,7 @@
   }
   .result-modal.visible { display: flex; }
   .result-modal img {
-    max-width: 100%; max-height: 70vh;
+    max-width: 100%; max-height: 65vh;
     object-fit: contain;
     border-radius: 8px;
     border: 2px solid var(--accent);
@@ -303,21 +284,21 @@
     max-width: 90%;
   }
   .result-modal .actions {
-    display: flex; gap: 10px; margin-top: 14px; width: 100%; max-width: 400px;
+    display: flex; gap: 10px; margin-top: 14px;
+    width: 100%; max-width: 420px;
   }
 
-  /* ---------- DESKTOP ADAPTATION ---------- */
+  /* DESKTOP */
   @media (min-width: 900px) {
     body {
-      padding: 0;
+      padding: 16px;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      height: 100dvh;
     }
     .app-shell {
       width: 100%; max-width: 900px;
-      height: calc(100dvh - 32px);
-      max-height: 820px;
+      height: 820px;
       border-radius: 18px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -325,27 +306,22 @@
       display: flex; flex-direction: column;
       background: var(--panel);
     }
-    .app-header { border-radius: 18px 18px 0 0; }
-    .floating-controls { bottom: 24px; }
-    .fab-shutter { width: 84px; height: 84px; font-size: 30px; }
-    .fab-mini { width: 54px; height: 54px; font-size: 22px; }
   }
 
-  /* Móvil: app-shell ocupa todo */
+  /* MÓVIL */
   @media (max-width: 899px) {
     .app-shell {
-      width: 100%; height: 100dvh;
+      width: 100%; height: 100%;
       display: flex; flex-direction: column;
       background: var(--bg);
     }
   }
 
-  /* Muy pequeños */
   @media (max-width: 360px) {
     .app-header h1 { font-size: .9rem; }
-    .fab-shutter { width: 68px; height: 68px; font-size: 24px; }
-    .fab-mini { width: 42px; height: 42px; font-size: 18px; }
-    .floating-controls { gap: 16px; }
+    .fab-shutter { width: 72px; height: 72px; font-size: 26px; }
+    .fab-mini { width: 46px; height: 46px; font-size: 18px; }
+    .floating-controls { gap: 18px; }
   }
 </style>
 </head>
@@ -366,6 +342,7 @@
     <div class="placeholder" id="placeholder">
       <div class="big">📷</div>
       <div>Presiona el botón para<br>activar la cámara</div>
+      <div class="small" id="placeholderHint"></div>
     </div>
 
     <div class="guides" id="guides">
@@ -385,10 +362,10 @@
 
   <div class="pages-strip" id="pagesStrip"></div>
 
-  <div class="status-bar info" id="status">Presiona 📸 para activar la cámara</div>
+  <div class="status-bar info" id="status">Toca 📸 para activar la cámara</div>
 </div>
 
-<!-- MODAL DE AJUSTES -->
+<!-- MODAL AJUSTES -->
 <div class="modal-overlay" id="settingsOverlay">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-header">
@@ -478,6 +455,7 @@
 const $ = id => document.getElementById(id);
 const video            = $('video');
 const placeholder      = $('placeholder');
+const placeholderHint  = $('placeholderHint');
 const guides           = $('guides');
 const btnSettings      = $('btnSettings');
 const btnReset         = $('btnReset');
@@ -517,7 +495,37 @@ let stream = null;
 let pages = [];
 let currentDeviceIndex = 0;
 let availableCameras = [];
-let pendingResult = null; // { dataUrl, width, height }
+let pendingResult = null;
+let cameraActive = false;
+
+/* ============================================================
+   BLOQUEO DE ZOOM (iOS Safari + Android Chrome)
+============================================================ */
+// 1) Evitar gestos multi-touch (pinch)
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+
+// 2) Evitar doble-tap zoom
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+
+// 3) Evitar gesturestart (Safari iOS)
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+  document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+});
+
+// 4) Evitar zoom con rueda + ctrl (desktop)
+document.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) e.preventDefault();
+}, { passive: false });
+
+// 5) Evitar doble clic zoom (desktop)
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
 /* ============================================================
    UTILIDADES
@@ -537,62 +545,105 @@ function checkContext() {
 
 function explainError(err) {
   const map = {
-    NotAllowedError: '🚫 Permiso denegado. Actívalo en el candado 🔒 de la URL.',
+    NotAllowedError: '🚫 Permiso denegado. Ve a Ajustes → Safari → Cámara y permite este sitio.',
+    PermissionDeniedError: '🚫 Permiso denegado.',
     NotFoundError: '📷 No se encontró ninguna cámara.',
-    NotReadableError: '⚠️ La cámara está en uso por otra app.',
-    OverconstrainedError: '⚙️ Restricciones no soportadas por la cámara.',
-    SecurityError: '🔒 Bloqueado. Usa HTTPS o localhost.',
+    DevicesNotFoundError: '📷 No se encontró cámara.',
+    NotReadableError: '⚠️ La cámara está en uso por otra app. Ciérrala e intenta de nuevo.',
+    TrackStartError: '⚠️ No se pudo iniciar la cámara.',
+    OverconstrainedError: '⚙️ Restricciones no soportadas. Reintentando...',
+    SecurityError: '🔒 Bloqueado por seguridad. Usa HTTPS o localhost.',
     AbortError: '❌ Operación cancelada.'
   };
   return map[err.name] || `❌ Error (${err.name}): ${err.message}`;
 }
 
 /* ============================================================
-   CÁMARA
+   CÁMARA — ESTRATEGIA ROBUSTA PARA iOS
 ============================================================ */
 async function startCamera(deviceId = null) {
   const ctxError = checkContext();
   if (ctxError) { setStatus(ctxError, 'error'); return; }
 
-  try {
-    setStatus('Solicitando permiso de cámara...', 'info');
-
-    // Restricciones optimizadas para móvil (cámara trasera + alta resolución)
-    const videoConstraints = deviceId
-      ? { deviceId: { exact: deviceId }, width: { ideal: 3840 }, height: { ideal: 2160 } }
-      : {
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 3840 },
-          height: { ideal: 2160 },
-          aspectRatio: { ideal: 4/3 }
-        };
-
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: videoConstraints
-    });
-
-    video.srcObject = stream;
-    await video.play();
-
-    // UI
-    placeholder.style.display = 'none';
-    guides.classList.add('active');
-    btnShutter.disabled = false;
-    btnSwitchCam.disabled = false;
-    setStatus('✅ Cámara activa. Encuadra el documento y presiona 📸', 'ok');
-
-    // Listar cámaras (tras el permiso ya tienen nombre)
-    await listCameras();
-    // Si hay varias, permitir cambiar
-    if (availableCameras.length > 1) btnSwitchCam.disabled = false;
-
-  } catch (err) {
-    console.error(err);
-    setStatus(explainError(err), 'error');
-    btnShutter.disabled = true;
-    btnSwitchCam.disabled = true;
+  // Detener stream previo
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
   }
+
+  setStatus('Solicitando permiso de cámara...', 'info');
+
+  // Intentos en cascada (de más específico a más genérico)
+  const attempts = [];
+
+  if (deviceId) {
+    attempts.push({ deviceId: { exact: deviceId } });
+  }
+
+  // 1) Cámara trasera con resolución moderada (compatible iOS)
+  attempts.push({
+    facingMode: { ideal: 'environment' },
+    width: { ideal: 1920 },
+    height: { ideal: 1080 }
+  });
+
+  // 2) Sin facingMode (iOS a veces rechaza "environment")
+  attempts.push({
+    width: { ideal: 1920 },
+    height: { ideal: 1080 }
+  });
+
+  // 3) Básico: video true (último recurso, siempre funciona si hay permiso)
+  attempts.push(true);
+
+  let lastErr = null;
+  for (const videoConstraints of attempts) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: videoConstraints
+      });
+      break;
+    } catch (err) {
+      lastErr = err;
+      console.warn('Intento fallido con', videoConstraints, '→', err.name);
+      // Si es NotAllowedError, no tiene sentido seguir intentando
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') break;
+    }
+  }
+
+  if (!stream) {
+    console.error('No se pudo iniciar cámara:', lastErr);
+    setStatus(explainError(lastErr), 'error');
+    placeholderHint.textContent = 'Ajustes → Safari → Cámara → Permitir para este sitio. Luego recarga.';
+    btnShutter.disabled = false; // permitir reintentar
+    btnSwitchCam.disabled = true;
+    return;
+  }
+
+  // Conectar al video
+  video.srcObject = stream;
+
+  // iOS requiere play() explícito y puede fallar si no hay gesto del usuario
+  try {
+    await video.play();
+  } catch (playErr) {
+    console.warn('play() falló:', playErr);
+    // Reintentar tras un pequeño delay
+    await new Promise(r => setTimeout(r, 300));
+    try { await video.play(); } catch (e) { console.warn('play() 2 falló:', e); }
+  }
+
+  cameraActive = true;
+  placeholder.style.display = 'none';
+  guides.classList.add('active');
+  btnShutter.disabled = false;
+  btnSwitchCam.disabled = false;
+
+  setStatus('✅ Cámara activa. Encuadra el documento y presiona 📸', 'ok');
+
+  await listCameras();
+  if (availableCameras.length > 1) btnSwitchCam.disabled = false;
 }
 
 async function listCameras() {
@@ -615,9 +666,10 @@ function stopCamera() {
     stream = null;
   }
   video.srcObject = null;
+  cameraActive = false;
   guides.classList.remove('active');
   placeholder.style.display = 'flex';
-  btnShutter.disabled = true;
+  btnShutter.disabled = false;
   btnSwitchCam.disabled = true;
 }
 
@@ -639,23 +691,17 @@ cameraSelect.addEventListener('change', async () => {
 });
 
 /* ============================================================
-   TOUCH: evitar zoom accidental
-============================================================ */
-document.addEventListener('gesturestart', e => e.preventDefault());
-
-/* ============================================================
-   VISIBILITY: liberar cámara en segundo plano
+   VISIBILITY / PAGEHIDE
 ============================================================ */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (stream) {
       stream.getTracks().forEach(t => t.stop());
+      stream = null;
+      cameraActive = false;
     }
-    setStatus('⏸️ Cámara pausada (app en segundo plano). Toca 📸 para reanudar.', 'info');
   } else {
-    // Reanudar si había cámara activa
-    if (!stream && availableCameras.length >= 0) {
-      // No reiniciamos automáticamente (podría requerir permiso de nuevo)
+    if (!cameraActive) {
       setStatus('Toca 📸 para activar la cámara nuevamente.', 'info');
     }
   }
@@ -959,18 +1005,21 @@ function enhanceImage(canvas, opts) {
 }
 
 /* ============================================================
-   SHUTTER (ESCANEAR)
+   SHUTTER
 ============================================================ */
 btnShutter.addEventListener('click', async () => {
-  // Si no hay cámara activa, activarla
-  if (!stream) {
+  if (!cameraActive) {
     await startCamera(cameraSelect.value || null);
+    return;
+  }
+
+  if (video.videoWidth === 0 || video.videoHeight === 0) {
+    setStatus('⚠️ La cámara aún no está lista. Espera un momento.', 'info');
     return;
   }
 
   setStatus('Procesando imagen...', 'info');
 
-  // Pequeño delay para que la UI muestre el estado
   setTimeout(() => {
     try {
       const frame = captureFrame();
@@ -1012,7 +1061,6 @@ btnShutter.addEventListener('click', async () => {
       const dataUrl = cropped.toDataURL('image/jpeg', 0.95);
       pendingResult = { dataUrl, width: cropped.width, height: cropped.height };
 
-      // Mostrar modal de resultado
       resultImg.src = dataUrl;
       const detected = quad ? 'Documento detectado ✓' : 'Sin detección (imagen completa)';
       resultInfo.textContent = `${detected} · ${cropped.width}×${cropped.height} px`;
@@ -1256,17 +1304,11 @@ btnReset.addEventListener('click', () => {
 });
 
 /* ============================================================
-   MODAL DE AJUSTES
+   MODAL AJUSTES
 ============================================================ */
-btnSettings.addEventListener('click', () => {
-  settingsOverlay.classList.add('visible');
-});
-btnCloseSettings.addEventListener('click', () => {
-  settingsOverlay.classList.remove('visible');
-});
-btnCloseSettings2.addEventListener('click', () => {
-  settingsOverlay.classList.remove('visible');
-});
+btnSettings.addEventListener('click', () => settingsOverlay.classList.add('visible'));
+btnCloseSettings.addEventListener('click', () => settingsOverlay.classList.remove('visible'));
+btnCloseSettings2.addEventListener('click', () => settingsOverlay.classList.remove('visible'));
 btnApplySettings.addEventListener('click', () => {
   settingsOverlay.classList.remove('visible');
   setStatus('Ajustes aplicados. Escanea de nuevo para ver los cambios.', 'ok');
@@ -1284,11 +1326,18 @@ optSharpness.addEventListener('input', () => valSharpness.textContent = optSharp
 optThreshold.addEventListener('input', () => valThreshold.textContent = optThreshold.value);
 
 /* ============================================================
-   INICIALIZACIÓN
+   INIT
 ============================================================ */
 window.addEventListener('load', () => {
   const ctxError = checkContext();
-  if (ctxError) setStatus(ctxError, 'error');
+  if (ctxError) {
+    setStatus(ctxError, 'error');
+    placeholderHint.textContent = ctxError;
+  } else {
+    // Habilitar el botón para que el usuario pueda activar la cámara
+    btnShutter.disabled = false;
+    setStatus('Toca 📸 para activar la cámara', 'info');
+  }
 });
 </script>
 </body>
